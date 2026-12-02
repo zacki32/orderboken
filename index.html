@@ -520,6 +520,11 @@ Object.assign(T.en,{"whichNet": "Which is the net weight?", "whichNetHint": "The
 Object.assign(T.pl,{"whichNet": "Która to waga netto?", "whichNetHint": "Etykieta ma kilka liczb tej samej wielkości. Dotknij wagi netto – zwykle górnej, trochę mniejszej niż brutto.", "typeKg": "✍️ Wpisz wagę"});
 Object.assign(T.da,{"whichNet": "Hvilken er nettovægten?", "whichNetHint": "Etiketten har flere lige store tal. Tryk på nettovægten – oftest den øverste og lidt mindre end bruttovægten.", "typeKg": "✍️ Skriv vægten selv"});
 Object.assign(T.ar,{"whichNet": "أيّها الوزن الصافي؟", "whichNetHint": "على الملصق عدة أرقام بنفس الحجم. اضغط على الوزن الصافي – غالباً الأعلى وأقل قليلاً من الوزن القائم.", "typeKg": "✍️ اكتب الوزن بنفسك"});
+Object.assign(T.sv,{"pickKg": "Rätt vikt?", "pickKgHint": "Tryck på rätt vikt. Jämför med bilden ovanför.", "bcTip": "💡 Säkrast: rikta kameran mot streckkoden längst ner på etiketten – den har exakt vikt.", "aiReading": "Läser vikten med Claude…", "hriAdded": "✓ Låda {n}: {kg} (från siffrorna under streckkoden)", "aiAdded": "✓ Låda {n}: {kg} (läst av Claude)"});
+Object.assign(T.en,{"pickKg": "Right weight?", "pickKgHint": "Tap the right weight. Compare with the picture above.", "bcTip": "💡 Safest: point the camera at the barcode at the bottom of the label – it has the exact weight.", "aiReading": "Reading the weight with Claude…", "hriAdded": "✓ Box {n}: {kg} (from the digits under the barcode)", "aiAdded": "✓ Box {n}: {kg} (read by Claude)"});
+Object.assign(T.pl,{"pickKg": "Właściwa waga?", "pickKgHint": "Dotknij właściwej wagi. Porównaj ze zdjęciem powyżej.", "bcTip": "💡 Najpewniej: skieruj kamerę na kod kreskowy na dole etykiety – ma dokładną wagę.", "aiReading": "Odczytuję wagę przez Claude…", "hriAdded": "✓ Karton {n}: {kg} (z cyfr pod kodem kreskowym)", "aiAdded": "✓ Karton {n}: {kg} (odczytane przez Claude)"});
+Object.assign(T.da,{"pickKg": "Rigtig vægt?", "pickKgHint": "Tryk på den rigtige vægt. Sammenlign med billedet ovenfor.", "bcTip": "💡 Sikrest: ret kameraet mod stregkoden nederst på etiketten – den har den præcise vægt.", "aiReading": "Læser vægten med Claude…", "hriAdded": "✓ Kasse {n}: {kg} (fra tallene under stregkoden)", "aiAdded": "✓ Kasse {n}: {kg} (læst af Claude)"});
+Object.assign(T.ar,{"pickKg": "الوزن الصحيح؟", "pickKgHint": "اضغط على الوزن الصحيح. قارن مع الصورة في الأعلى.", "bcTip": "💡 الأضمن: وجّه الكاميرا إلى الباركود في أسفل الملصق – فيه الوزن الدقيق.", "aiReading": "جارٍ قراءة الوزن عبر Claude…", "hriAdded": "✓ كرتونة {n}: {kg} (من الأرقام تحت الباركود)", "aiAdded": "✓ كرتونة {n}: {kg} (قرأها Claude)"});
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){if(!ls._warned){ls._warned=true;setTimeout(()=>{try{alert(T[lang]?T[lang].storeFull:T.sv.storeFull)}catch(_){}},0)}}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let lang=ls.get("ob_lang","sv");if(!["sv","en","pl","da","ar"].includes(lang))lang="sv";
 const LOC=()=>({sv:"sv-SE",en:"en-GB",pl:"pl-PL",da:"da-DK",ar:"ar"})[lang];
@@ -532,7 +537,7 @@ const t=k=>T[lang][k]??T.sv[k];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>(Math.round(n*100)/100).toLocaleString(LOC());
-const APP_VERSION="32 · nettovikt + snabbare";
+const APP_VERSION="33 · säkrare vikt";
 const UNITS=["kg","kartong","st","låda","liter","paket"];
 
 const CATS=[["kyckling","🐔","catKyckling"],["kott","🐄","catKott"],["lamm","🐑","catLamm"],["ovrigt","🍟","catOvrigt"]];
@@ -1209,19 +1214,41 @@ function dropOtherRows(data){
   return{...data,words:(data.words||[]).filter(w=>!ws.some(x=>bad.has(x)&&x.bbox===w.bbox))};
 }
 // a small list: "Which is the net weight?" with the numbers found on the label as big buttons
-function chooseKg(vals){
-  const sh=$("#sheet");sh.style.zIndex=40;sh.hidden=false;qtyCommit=null;$("#sheetTitle").textContent=t("whichNet");$("#sheetMsg").textContent="";
-  $("#sheetBody").innerHTML=`<p class="hint">${t("whichNetHint")}</p>${vals.map(v=>`<button class="prow kgpick" data-kv="${v}"><span>${fmtKg(v)}</span></button>`).join("")}<button class="prow newp" id="kgOwn">${t("typeKg")}</button>`;
+function chooseKg(vals,o={}){
+  const sh=$("#sheet");sh.style.zIndex=40;sh.hidden=false;qtyCommit=null;$("#sheetTitle").textContent=t(o.title||"whichNet");$("#sheetMsg").textContent="";
+  $("#sheetBody").innerHTML=`${o.img?`<img src="${o.img}" alt="" style="width:100%;border-radius:10px;margin-bottom:8px;background:#fff">`:""}<p class="hint">${t(o.hint||"whichNetHint")}</p>${vals.map(v=>`<button class="prow kgpick" data-kv="${v}"><span>${fmtKg(v)}</span></button>`).join("")}<button class="prow newp" id="kgOwn">${t("typeKg")}</button><p class="hint" style="margin-top:10px">${t("bcTip")}</p>`;
   const done=kg=>{sh.hidden=true;sh.style.zIndex="";$("#sheetClose").onclick=closeSheet;if(kg>0){addKgBox(kg,"o");smsg(t("ocrAdded").replace("{n}",scanS.boxes.length).replace("{kg}",fmtKg(kg)),"ok")}};
   $("#sheetBody").querySelectorAll("[data-kv]").forEach(b=>b.onclick=()=>done(Number(b.dataset.kv)));
   $("#kgOwn").onclick=()=>{const v=askKg(t("manualQ"));if(v)done(v)};
   $("#sheetClose").onclick=()=>done(0);
+}
+// the digits printed under a GS1 barcode: "(3103)014740" or "...5270109 3103014740" -> 14,740 kg (exact)
+function hriKg(text){
+  for(const line of String(text||"").split(/\n/)){
+    const L=line.replace(/[Oo]/g,"0").replace(/(\d)[ \t]+(?=[\d(])/g,"$1").replace(/\)\s+/g,")");
+    let m=L.match(/\(\s*31[05]\s*([0-6])\s*\)\s*(\d{6})(?!\d)/)||L.match(/\d{4}31[05]([0-6])(\d{6})$/)||L.match(/\d{4}31[05]([0-6])(\d{6})(?=\s|$|\()/);
+    if(!m)continue;const kg=Number(m[2])/Math.pow(10,Number(m[1]));
+    if(kg>0.05&&kg<=200)return Math.round(kg*1000)/1000;
+  }
+  return null;
+}
+async function visionKg(canvas){
+  const s2=Math.min(1,1600/canvas.width),q=document.createElement("canvas");q.width=canvas.width*s2|0;q.height=canvas.height*s2|0;q.getContext("2d").drawImage(canvas,0,0,q.width,q.height);
+  const out=await claude(`This photo shows a label on a carton of meat or chicken. Find the NET weight of this carton (Nettovikt / Netto / Net weight / Net wt / Nettogewicht / Waga netto / Poids net / Peso neto). Do NOT give the gross weight (Brutto / Gross / Bruttovikt), the tare, a piece count (Styck / pcs) or a temperature. If the digits under a barcode contain the GS1 code 310n followed by 6 digits (e.g. 3103014740 = 14.740 kg), that is the net weight. Convert lb to kg. A decimal comma is a decimal point.
+Return ONLY JSON: {"net_kg": number or null}`,200,q.toDataURL("image/jpeg",.85));
+  const a=out.indexOf("{"),b=out.lastIndexOf("}");const v=Number(JSON.parse(out.slice(a,b+1)).net_kg);
+  return v>0&&v<=500?Math.round(v*1000)/1000:null;
 }
 function addKgBox(kg,how){scanS.boxes.push({id:how+Date.now()+"_"+scanS.boxes.length,code:"",gtin:null,kg,manual:how!=="o",ocr:how==="o",t:Date.now()});saveScan();renderScanHead();beep(true);flash(true)}
 async function readWeight(){
   if(ocrBusy)return;const b=$("#sRead");ocrBusy=true;b.disabled=true;
   try{
     if(!frameCrop()){smsg(t("ocrNone"),"warn");return}
+    const showPeek=c=>{const s2=Math.min(1,600/c.width),q=document.createElement("canvas");q.width=c.width*s2|0;q.height=c.height*s2|0;q.getContext("2d").drawImage(c,0,0,q.width,q.height);const u=q.toDataURL("image/jpeg",.7),im=$("#sPeek");im.src=u;im.hidden=false;return u};
+    if(getKey()&&navigator.onLine){        // own Claude key: the most reliable reading of the "Nettovikt" line
+      const c=frameCrop(aimRegion(.06,.15),2000,false);
+      if(c){showPeek(c);smsg(t("aiReading"));try{const kg=await visionKg(c);if(kg){addKgBox(kg,"o");smsg(t("aiAdded").replace("{n}",scanS.boxes.length).replace("{kg}",fmtKg(kg)),"ok");return}}catch(e){}}
+    }
     let w;try{w=await ocrWorker()}catch(e){smsg(t("ocrFail"),"warn");return}
     smsg(t("readingKg"));
     // 1) find the number on the label; 2) cut out just that number (+ room for "kg") and read it again at
@@ -1229,12 +1256,14 @@ async function readWeight(){
     const A=aimRegion(),picks=[];let peek=null;
     await w.setParameters({tessedit_pageseg_mode:"11"});
     const read=async(region,width,st,psm)=>{const c=frameCrop(region,Math.max(60,Math.min(4000,width)),st);if(!c)return null;if(!peek)peek=c;
-      if(psm)await w.setParameters({tessedit_pageseg_mode:psm});const pk=pickWeight((await w.recognize(c)).data,c.height);
+      if(psm)await w.setParameters({tessedit_pageseg_mode:psm});const dd=(await w.recognize(c)).data,hk=!psm&&hriKg(dd.text);if(hk)return{kg:hk,hri:true,sure:true,raw:hk,score:9,cw:c.width,ch:c.height,reg:region};const pk=pickWeight(dd,c.height);
       if(psm)await w.setParameters({tessedit_pageseg_mode:"11"});if(pk){pk.cw=c.width;pk.ch=c.height;pk.reg=region}return pk};
     let first=null;
     {const c=frameCrop(A,1400,false);if(c){if(!peek)peek=c;let loose=null;
       for(const psm of ["6","11"]){await w.setParameters({tessedit_char_whitelist:"",tessedit_pageseg_mode:psm});
-        const d=(await w.recognize(c)).data;if(psm==="11")loose=d;first=nettoPick(d);if(first)break}
+        const d=(await w.recognize(c)).data;const hk=hriKg(d.text);
+        if(hk){await w.setParameters({tessedit_char_whitelist:"0123456789.,kgKGlbsLBS+-°C ",tessedit_pageseg_mode:"11"});showPeek(c);addKgBox(hk,"o");smsg(t("hriAdded").replace("{n}",scanS.boxes.length).replace("{kg}",fmtKg(hk)),"ok");return}
+        if(psm==="11")loose=d;if(!first)first=nettoPick(d)}
       await w.setParameters({tessedit_char_whitelist:"0123456789.,kgKGlbsLBS+-°C ",tessedit_pageseg_mode:"11"});
       if(!first&&loose)first=pickWeight(dropOtherRows(loose),c.height);
       if(first){first.cw=c.width;first.ch=c.height;first.reg=A}}}
@@ -1243,11 +1272,12 @@ async function readWeight(){
       const unitWins=first.unit&&!alts.slice(1).some(a=>a.unit);
       if(alts.length>=2&&!unitWins){
         if(peek){const s2=Math.min(1,600/peek.width),q=document.createElement("canvas");q.width=peek.width*s2|0;q.height=peek.height*s2|0;q.getContext("2d").drawImage(peek,0,0,q.width,q.height);const im=$("#sPeek");im.src=q.toDataURL("image/jpeg",.7);im.hidden=false}
-        alts.sort((a,b)=>(a.b?a.b.y0:0)-(b.b?b.b.y0:0));smsg("");chooseKg(alts.map(a=>a.kg));return}
+        alts.sort((a,b)=>(a.b?a.b.y0:0)-(b.b?b.b.y0:0));smsg("");chooseKg(alts.map(a=>a.kg),{img:$("#sPeek").src});return}
     }
     if(!first)first=await read(A,1000,false);
     if(!first)first=await read(A,2600,false);                         // small print: look closer
     if(!first)first=await read(A,2600,true);                          // extra contrast only when nothing was found
+    if(first&&first.hri){addKgBox(first.kg,"o");smsg(t("hriAdded").replace("{n}",scanS.boxes.length).replace("{kg}",fmtKg(first.kg)),"ok");return}
     if(first){
       picks.push(first);
       if(first.b){const bb=first.b,bh=Math.max(1,bb.y1-bb.y0),r=first.reg;
@@ -1266,12 +1296,12 @@ async function readWeight(){
     // a first read that only caught the whole number ("14") agrees with a closer read that also has the decimals ("14,74")
     if(picks.length>1&&Number.isInteger(picks[0].kg)){const fine=picks.slice(1).find(x=>!Number.isInteger(x.kg)&&Math.floor(x.kg)===picks[0].kg);if(fine)picks[0]={...picks[0],kg:fine.kg}}
     const votes=new Map();picks.forEach((x,i)=>{const k=Math.round(x.kg*1000);const e=votes.get(k)||{n:0,score:0,sure:false,kg:x.kg};e.n+=i===0&&picks.length>1?(x.netto?1.2:.9):1;e.score+=x.score;e.sure=e.sure||(x.sure&&i>0)||(x.sure&&picks.length===1);votes.set(k,e)});
-    const best=[...votes.values()].sort((a,b)=>b.n-a.n||b.score-a.score)[0];
-    let kg=Math.round(best.kg*1000)/1000;
-    if(!(votes.size===1&&(best.n>=2||best.sure))){                 // reads disagree or too unsure: ask, with the number filled in
-      const v=askKg(t("ocrAsk").replace("{kg}",fmtKg(kg)),String(kg).replace(".",lang==="en"?".":","));
-      if(v===undefined||v===null){smsg("");return}kg=v}
-    addKgBox(kg,"o");smsg(t("ocrAdded").replace("{n}",scanS.boxes.length).replace("{kg}",fmtKg(kg)),"ok");
+    const ranked=[...votes.values()].sort((a,b)=>b.n-a.n||b.score-a.score);
+    // text reading can mix up digits, so a read number is never saved without a tap: the best reading first,
+    // then the other numbers seen on the label, and "type it yourself"
+    const vals=[];const addV=v=>{v=Math.round(v*1000)/1000;if(v>0&&!vals.some(x=>Math.abs(x-v)<.001))vals.push(v)};
+    ranked.forEach(x=>addV(x.kg));(picks[0].all||[]).forEach(x=>addV(x.kg));
+    smsg("");chooseKg(vals.slice(0,4),{title:"pickKg",hint:"pickKgHint",img:$("#sPeek").hidden?"":$("#sPeek").src});
   }catch(e){smsg(t("ocrFail"),"warn")}
   finally{ocrBusy=false;b.disabled=false}
 }
@@ -1745,7 +1775,7 @@ function applyMode(){
   if(!listening)$("#micBtn").textContent=t("micShort");
 }
 
-window.__ob={parseOffline,stockRows,parseOcr,matchCatalog,catOf,toCatalogItem,buildPrint,weekQuery,weekOf,parseGS1,pickWeight};
+window.__ob={parseOffline,stockRows,parseOcr,matchCatalog,catOf,toCatalogItem,buildPrint,weekQuery,weekOf,parseGS1,pickWeight,hriKg};
 load();loadBig().finally(startCloud);
 // renamed products: update a saved product list and earlier orders/deliveries once
 (()=>{if(ls.get("ob_mig_names1",""))return;
