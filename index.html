@@ -159,13 +159,15 @@ li:last-child{border-bottom:0}
 .skg{font:800 30px Archivo,"Noto Sans Arabic",sans-serif;font-variant-numeric:tabular-nums;color:#a8e6b4}
 .svid{position:relative;background:#000;flex:1 1 auto;min-height:38vh;max-height:56vh;overflow:hidden}
 .svid video{width:100%;height:100%;object-fit:cover;display:block}
-.saim{position:absolute;left:8%;right:8%;top:30%;bottom:30%;border:3px solid rgba(255,255,255,.85);border-radius:14px;box-shadow:0 0 0 2000px rgba(0,0,0,.25)}
+.saim{position:absolute;left:8%;right:8%;top:18%;bottom:18%;border:3px solid rgba(255,255,255,.85);border-radius:14px;box-shadow:0 0 0 2000px rgba(0,0,0,.25)}
 .sflash{position:absolute;inset:0;background:#2f6b3a;opacity:0;pointer-events:none;transition:opacity .35s}
 .sflash.on{opacity:.55;transition:none}
 .sflash.warn{background:#b45309}
 .szoom{display:flex;align-items:center;gap:12px;padding:10px 16px 0;font-size:24px}
 .szoom[hidden]{display:none}
 .szoom input{flex:1;height:40px;accent-color:#7fcf8c}
+.speek{display:block;max-width:calc(100% - 32px);max-height:110px;margin:0 16px 8px;border-radius:8px;border:2px solid #555;object-fit:contain;background:#fff}
+.speek[hidden]{display:none}
 .smsg{min-height:56px;padding:10px 16px;font-size:20px;font-weight:700;line-height:1.3}
 .smsg.ok{color:#a8e6b4}.smsg.warn{color:#fbbf72}
 .sbtns{display:flex;gap:8px;padding:0 16px 10px;flex-wrap:wrap}
@@ -338,6 +340,7 @@ li{font-size:19px;padding:9px 0}
     <div class="svid"><video id="sVideo" playsinline muted autoplay></video><div class="saim"></div><div class="sflash" id="sFlash"></div></div>
     <div class="szoom" id="sZoomBox" hidden><span aria-hidden="true">🔍</span><input type="range" id="sZoom" aria-label="Zoom"></div>
     <div class="smsg" id="sMsg" role="status"></div>
+    <img class="speek" id="sPeek" alt="" hidden>
     <div class="sbtns"><button class="sread" id="sRead"></button><button class="srep" id="sRepeat" hidden></button><button id="sManual"></button><button id="sUndo" hidden></button><button id="sTorch" hidden></button><button class="pri" id="sDone"></button></div>
     <div class="slast" id="sLast"></div>
   </div>
@@ -501,6 +504,11 @@ T.en.boxRemoved="Box {n} removed.";
 T.pl.boxRemoved="Usunięto karton {n}.";
 T.da.boxRemoved="Kasse {n} fjernet.";
 T.ar.boxRemoved="حُذفت الكرتونة {n}.";
+Object.assign(T.sv,{"permTitle": "Kamera och mikrofon", "permCam": "Kamera", "permMic": "Mikrofon", "permGranted": "✓ tillåten", "permPrompt": "frågar varje gång", "permDenied": "✕ blockerad", "permAndroid": "Android: när telefonen frågar, välj ”Tillåt när appen används” – inte ”Endast den här gången”. Har du redan valt fel: håll fingret på appens ikon → Appinfo → Behörigheter → Kamera och Mikrofon → Tillåt. (Eller i Chrome: ⋮ → Inställningar → Webbplatsinställningar → Kamera / Mikrofon → zacki32.github.io → Tillåt.)", "permIOS": "iPhone: öppna Inställningar → Appar → Safari → Kamera → välj Tillåt, och Mikrofon → Tillåt. Då frågar den mycket mer sällan. (Appar från hemskärmen kan ändå fråga igen ibland – det bestämmer Apple, inte appen.)"});
+Object.assign(T.en,{"permTitle": "Camera and microphone", "permCam": "Camera", "permMic": "Microphone", "permGranted": "✓ allowed", "permPrompt": "asks every time", "permDenied": "✕ blocked", "permAndroid": "Android: when the phone asks, choose “Allow while using the app” – not “Only this time”. If you already chose wrong: press and hold the app icon → App info → Permissions → Camera and Microphone → Allow. (Or in Chrome: ⋮ → Settings → Site settings → Camera / Microphone → zacki32.github.io → Allow.)", "permIOS": "iPhone: open Settings → Apps → Safari → Camera → choose Allow, and Microphone → Allow. Then it asks much less often. (Home-screen apps can still ask again sometimes – Apple decides that, not the app.)"});
+Object.assign(T.pl,{"permTitle": "Kamera i mikrofon", "permCam": "Kamera", "permMic": "Mikrofon", "permGranted": "✓ dozwolone", "permPrompt": "pyta za każdym razem", "permDenied": "✕ zablokowane", "permAndroid": "Android: gdy telefon zapyta, wybierz „Zezwalaj podczas korzystania z aplikacji” – nie „Tylko tym razem”. Jeśli już wybrałeś źle: przytrzymaj ikonę aplikacji → Informacje o aplikacji → Uprawnienia → Aparat i Mikrofon → Zezwól. (Albo w Chrome: ⋮ → Ustawienia → Ustawienia witryn → Aparat / Mikrofon → zacki32.github.io → Zezwól.)", "permIOS": "iPhone: otwórz Ustawienia → Aplikacje → Safari → Aparat → Zezwalaj, oraz Mikrofon → Zezwalaj. Wtedy pyta dużo rzadziej. (Aplikacje z ekranu głównego mogą czasem znów zapytać – decyduje o tym Apple, nie aplikacja.)"});
+Object.assign(T.da,{"permTitle": "Kamera og mikrofon", "permCam": "Kamera", "permMic": "Mikrofon", "permGranted": "✓ tilladt", "permPrompt": "spørger hver gang", "permDenied": "✕ blokeret", "permAndroid": "Android: når telefonen spørger, vælg ”Tillad, mens appen bruges” – ikke ”Kun denne gang”. Har du allerede valgt forkert: hold fingeren på appens ikon → Appinfo → Tilladelser → Kamera og Mikrofon → Tillad. (Eller i Chrome: ⋮ → Indstillinger → Webstedsindstillinger → Kamera / Mikrofon → zacki32.github.io → Tillad.)", "permIOS": "iPhone: åbn Indstillinger → Apps → Safari → Kamera → vælg Tillad, og Mikrofon → Tillad. Så spørger den meget sjældnere. (Apps fra hjemmeskærmen kan stadig spørge igen engang imellem – det bestemmer Apple, ikke appen.)"});
+Object.assign(T.ar,{"permTitle": "الكاميرا والميكروفون", "permCam": "الكاميرا", "permMic": "الميكروفون", "permGranted": "✓ مسموح", "permPrompt": "يسأل في كل مرة", "permDenied": "✕ محظور", "permAndroid": "أندرويد: عندما يسأل الهاتف اختر ”السماح أثناء استخدام التطبيق“ وليس ”هذه المرة فقط“. إذا اخترت خطأً: اضغط مطولاً على أيقونة التطبيق ← معلومات التطبيق ← الأذونات ← الكاميرا والميكروفون ← السماح. (أو في Chrome: ⋮ ← الإعدادات ← إعدادات المواقع ← الكاميرا / الميكروفون ← zacki32.github.io ← السماح.)", "permIOS": "آيفون: افتح الإعدادات ← التطبيقات ← Safari ← الكاميرا ← السماح، والميكروفون ← السماح. عندها يسأل أقل بكثير. (تطبيقات الشاشة الرئيسية قد تسأل مرة أخرى أحياناً – هذا قرار Apple وليس التطبيق.)"});
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){if(!ls._warned){ls._warned=true;setTimeout(()=>{try{alert(T[lang]?T[lang].storeFull:T.sv.storeFull)}catch(_){}},0)}}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let lang=ls.get("ob_lang","sv");if(!["sv","en","pl","da","ar"].includes(lang))lang="sv";
 const LOC=()=>({sv:"sv-SE",en:"en-GB",pl:"pl-PL",da:"da-DK",ar:"ar"})[lang];
@@ -513,7 +521,7 @@ const t=k=>T[lang][k]??T.sv[k];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>(Math.round(n*100)/100).toLocaleString(LOC());
-const APP_VERSION="27 · konto + vikt";
+const APP_VERSION="30 · läser bara siffran";
 const UNITS=["kg","kartong","st","låda","liter","paket"];
 
 const CATS=[["kyckling","🐔","catKyckling"],["kott","🐄","catKott"],["lamm","🐑","catLamm"],["ovrigt","🍟","catOvrigt"]];
@@ -1087,8 +1095,15 @@ async function ocrWorker(){
   if(ocrW)return ocrW;smsg(t("ocrLoad"));
   if(!window.Tesseract)await loadScript("ocr/tesseract.min.js");
   ocrW=await Tesseract.createWorker("eng",1,{workerPath:"ocr/worker.min.js",corePath:"ocr/",langPath:"ocr/",gzip:true});
-  await ocrW.setParameters({tessedit_char_whitelist:"0123456789.,kgKGlbsLBS ",tessedit_pageseg_mode:"11"});
+  await ocrW.setParameters({tessedit_char_whitelist:"0123456789.,kgKGlbsLBS+-°C ",tessedit_pageseg_mode:"11"});
   return ocrW;
+}
+// the white frame on the screen, as a part of the camera picture (the picture is cropped to fill the screen)
+function aimRegion(pad=.03,padY=.1){
+  const v=$("#sVideo"),a=document.querySelector(".saim"),vw=v.videoWidth,vh=v.videoHeight;if(!vw||!a)return{x:.06,y:.22,w:.88,h:.56};
+  const R=v.getBoundingClientRect(),A=a.getBoundingClientRect(),sc=Math.max(R.width/vw,R.height/vh),dw=vw*sc,dh=vh*sc,ox=R.left+(R.width-dw)/2,oy=R.top+(R.height-dh)/2;
+  const x0=Math.max(0,(A.left-ox)/dw-pad),x1=Math.min(1,(A.right-ox)/dw+pad),y0=Math.max(0,(A.top-oy)/dh-padY),y1=Math.min(1,(A.bottom-oy)/dh+padY);
+  return x1>x0&&y1>y0?{x:x0,y:y0,w:x1-x0,h:y1-y0}:{x:.06,y:.22,w:.88,h:.56};
 }
 function frameCrop(r={x:.06,y:.22,w:.88,h:.56},maxW=2200,stretch=true){
   const v=$("#sVideo"),vw=v.videoWidth,vh=v.videoHeight;if(!vw)return null;
@@ -1104,28 +1119,31 @@ function frameCrop(r={x:.06,y:.22,w:.88,h:.56},maxW=2200,stretch=true){
 // pick the weight from what the text reader saw: every number gets a score from its size on the label,
 // how sure the reader was, and whether "kg"/"lbs" stands right after it; the best score wins
 function pickWeight(data,canvasH){
-  let words=(data.words||[]).map(w=>({t:String(w.text).trim(),h:w.bbox?w.bbox.y1-w.bbox.y0:0,c:w.confidence==null?90:w.confidence})).filter(w=>w.t);
+  let words=(data.words||[]).map(w=>({t:String(w.text).trim(),h:w.bbox?w.bbox.y1-w.bbox.y0:0,c:w.confidence==null?90:w.confidence,b:w.bbox?{...w.bbox}:null})).filter(w=>w.t);
   if(!words.length)words=String(data.text||"").split(/\s+/).filter(Boolean).map(t=>({t,h:10,c:90}));
   // glue split decimals back together: "7" ",24" / "7," "24"
   const tk=[];for(const w of words){const p=tk[tk.length-1];
-    if(p&&/^\d+$/.test(p.t)&&/^[.,]\d{1,3}$/.test(w.t)){p.t+=w.t;continue}
-    if(p&&/^\d+[.,]$/.test(p.t)&&/^\d{1,3}(k.*|l.*)?$/i.test(w.t)){p.t+=w.t;continue}
+    const join=()=>{p.t+=w.t;if(p.b&&w.b){p.b.x1=Math.max(p.b.x1,w.b.x1);p.b.y0=Math.min(p.b.y0,w.b.y0);p.b.y1=Math.max(p.b.y1,w.b.y1)}};
+    if(p&&/^\d+$/.test(p.t)&&/^[.,]\d{1,3}$/.test(w.t)){join();continue}
+    if(p&&/^\d+[.,]$/.test(p.t)&&/^\d{1,3}(k.*|l.*)?$/i.test(w.t)){join();continue}
     tk.push({...w})}
   const H=canvasH||Math.max(1,...tk.map(w=>w.h)),cands=[];
   for(let i=0;i<tk.length;i++){
     const m=tk[i].t.match(/^(\d{1,4}(?:[.,]\d{1,3})?)(kg?s?|k[q9]|lbs?)?$/i);if(!m)continue;
     let unit=m[2]||"";const nx=tk[i+1]&&tk[i+1].t;
+    if(nx&&/^(°C?|C|°)$/.test(nx))continue;                 // "4 °C": a storage temperature, not a weight
     if(!unit&&nx&&/^(k[gq9]s?|kg|lbs?)$/i.test(nx))unit=nx;
     const dec=/[.,]/.test(m[1]),v=Number(m[1].replace(",","."));
     unit=/^l/i.test(unit)?"lb":(/^k[gq9]/i.test(unit)||(/^k$/i.test(unit)&&dec))?"kg":"";
     if(!(v>0)||v>2000)continue;
     if(!unit&&!dec&&v>=1990&&v<=2099)continue;            // a year on a date, not a weight
-    if(tk[i].c<45&&!unit)continue;                          // a speck the reader was unsure about
+    if(tk[i].c<25)continue;                                 // pure noise
     const score=(tk[i].h/H)*(unit?1.6:1)*(Math.max(30,tk[i].c)/100);
-    cands.push({kg:unit==="lb"?Math.round(v*0.45359237*1000)/1000:v,sure:!!unit,lb:unit==="lb",score,h:tk[i].h});
+    cands.push({kg:unit==="lb"?Math.round(v*0.45359237*1000)/1000:v,sure:!!unit&&tk[i].c>=70,lb:unit==="lb",unit,raw:v,score,h:tk[i].h,c:tk[i].c,rel:tk[i].h/H,b:tk[i].b});
   }
   if(!cands.length)return null;cands.sort((a,b)=>b.score-a.score);
-  const best=cands[0];if(!best.sure&&cands.length===1)best.sure=true;   // only one clear number on the label
+  const best=cands[0];
+  if(!best.sure&&cands.length===1&&best.c>=75&&best.rel>=.12)best.sure=true;   // one big, clear number on the label
   return best;
 }
 function addKgBox(kg,how){scanS.boxes.push({id:how+Date.now()+"_"+scanS.boxes.length,code:"",gtin:null,kg,manual:how!=="o",ocr:how==="o",t:Date.now()});saveScan();renderScanHead();beep(true);flash(true)}
@@ -1135,15 +1153,37 @@ async function readWeight(){
     if(!frameCrop()){smsg(t("ocrNone"),"warn");return}
     let w;try{w=await ocrWorker()}catch(e){smsg(t("ocrFail"),"warn");return}
     smsg(t("readingKg"));
-    const W={x:.06,y:.22,w:.88,h:.56},M={x:.2,y:.3,w:.6,h:.4};
-    const passes=[[W,2200,"11",false],[M,2400,"11",false],[W,2600,"6",true],[M,3000,"6",true]];
-    let pick=null;
-    // the clean first tries count; the extra-contrast tries are only used when nothing was found
-    for(const [rg,mw,psm,st] of passes){if(pick&&st)break;const c=frameCrop(rg,mw,st);if(!c)break;await w.setParameters({tessedit_pageseg_mode:psm});
-      const pk=pickWeight((await w.recognize(c)).data,c.height);if(pk&&(!pick||pk.score>pick.score))pick=pk;if(pick&&pick.sure)break}
+    // 1) find the number on the label; 2) cut out just that number (+ room for "kg") and read it again at
+    //    ~48 px and ~34 px tall, where the reader is most accurate (very big digits get misread: 81 -> 31)
+    const A=aimRegion(),picks=[];let peek=null;
     await w.setParameters({tessedit_pageseg_mode:"11"});
-    if(!pick){beep(false);smsg(t("ocrNone"),"warn");return}
-    let kg=Math.round(pick.kg*1000)/1000;
+    const read=async(region,width,st,psm)=>{const c=frameCrop(region,Math.max(60,Math.min(4000,width)),st);if(!c)return null;if(!peek)peek=c;
+      if(psm)await w.setParameters({tessedit_pageseg_mode:psm});const pk=pickWeight((await w.recognize(c)).data,c.height);
+      if(psm)await w.setParameters({tessedit_pageseg_mode:"11"});if(pk){pk.cw=c.width;pk.ch=c.height;pk.reg=region}return pk};
+    let first=await read(A,1000,false);
+    if(!first)first=await read(A,2600,false);                         // small print: look closer
+    if(!first)first=await read(A,2600,true);                          // extra contrast only when nothing was found
+    if(first){
+      picks.push(first);
+      if(first.b){const bb=first.b,bh=Math.max(1,bb.y1-bb.y0),r=first.reg;
+        const fx=x=>r.x+x/first.cw*r.w,fy=y=>r.y+y/first.ch*r.h;
+        const x0=Math.max(r.x,fx(bb.x0-bh*.4)),x1=Math.min(r.x+r.w,fx(bb.x1+bh*3.2)),y0=Math.max(r.y,fy(bb.y0-bh*.35)),y1=Math.min(r.y+r.h,fy(bb.y1+bh*.35));
+        const N={x:x0,y:y0,w:x1-x0,h:y1-y0},vw=$("#sVideo").videoWidth,vh=$("#sVideo").videoHeight;
+        const srcH=(bh/first.ch)*r.h*vh;                                 // the number's height in camera pixels
+        for(const px of [48,34]){const pk=await read(N,N.w*vw*(px/Math.max(1,srcH)),false,"7");if(!pk)continue;
+          if(!pk.unit&&first.unit&&Math.abs(pk.raw-first.raw)<.001){pk.kg=first.kg;pk.unit=first.unit;pk.lb=first.lb;pk.sure=first.sure}   // same number, unit just cut off
+          picks.push(pk)}
+      }
+    }
+    if(peek){const s2=Math.min(1,600/peek.width),q=document.createElement("canvas");q.width=peek.width*s2|0;q.height=peek.height*s2|0;q.getContext("2d").drawImage(peek,0,0,q.width,q.height);
+      const im=$("#sPeek");im.src=q.toDataURL("image/jpeg",.7);im.hidden=false}
+    if(!picks.length){beep(false);smsg(t("ocrNone"),"warn");return}
+    const votes=new Map();picks.forEach((x,i)=>{const k=Math.round(x.kg*1000);const e=votes.get(k)||{n:0,score:0,sure:false,kg:x.kg};e.n+=i===0&&picks.length>1?.9:1;e.score+=x.score;e.sure=e.sure||(x.sure&&i>0)||(x.sure&&picks.length===1);votes.set(k,e)});
+    const best=[...votes.values()].sort((a,b)=>b.n-a.n||b.score-a.score)[0];
+    let kg=Math.round(best.kg*1000)/1000;
+    if(!(votes.size===1&&(best.n>=2||best.sure))){                 // reads disagree or too unsure: ask, with the number filled in
+      const v=askKg(t("ocrAsk").replace("{kg}",fmtKg(kg)),String(kg).replace(".",lang==="en"?".":","));
+      if(v===undefined||v===null){smsg("");return}kg=v}
     addKgBox(kg,"o");smsg(t("ocrAdded").replace("{n}",scanS.boxes.length).replace("{kg}",fmtKg(kg)),"ok");
   }catch(e){smsg(t("ocrFail"),"warn")}
   finally{ocrBusy=false;b.disabled=false}
@@ -1506,6 +1546,7 @@ function renderSettings(){
     <h3>${t("sKey")}</h3><p class="hint">${t("sKeyInfo")}</p><p class="hint">${t("keyHow")}</p>
     <div class="row"><input class="fld" type="password" id="keyIn" placeholder="sk-ant-…" autocomplete="off" style="flex:1 1 220px"><button id="keySave">${t("sKeySave")}</button>${has?`<button class="del" id="keyDel">${t("sKeyDel")}</button>`:""}</div>
     <p class="hint ${has?"ok":""}">${has?t("sKeyOn"):t("sKeyOff")}</p>
+    <h3>${t("permTitle")}</h3><p class="hint" id="permState">…</p><p class="hint">${/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)?t("permIOS"):t("permAndroid")}</p>
     <h3>${t("storeTitle")}</h3><p class="hint ok">✓ ${t("storeOk")}</p><p class="hint">${t("storeUsed").replace("{p}",(()=>{let n=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);n+=k.length+(localStorage.getItem(k)||"").length}}catch(e){}return Math.max(1,Math.round(n/5e6*100))})())}</p><p class="hint ok" id="storeSafe" hidden>✓ ${t("storeSafe")}</p>
     <h3>${t("products")} (${catalog.length})</h3><p class="hint">${t("prodInfo")}</p>
     <details><summary class="hint" style="cursor:pointer;min-height:36px;display:flex;align-items:center">${t("products")} ▾</summary>
@@ -1517,6 +1558,10 @@ function renderSettings(){
     <div class="row"><button id="expBtn">${t("sExport")}</button><button id="impBtn">${t("sImport")}</button><input type="file" id="impFile" accept=".json,application/json" hidden><span class="hint ok" id="impMsg"></span></div>
     <div class="row"><button id="closeSet">${t("sClose")}</button><span class="meta">Version ${APP_VERSION}</span></div>`;
   if(navigator.storage&&navigator.storage.persisted)navigator.storage.persisted().then(v=>{const e=$("#storeSafe");if(e)e.hidden=!v}).catch(()=>{});
+  // camera/microphone: what the phone has remembered for this app
+  (async()=>{const e=$("#permState");if(!e)return;const st=async n=>{try{return(await navigator.permissions.query({name:n})).state}catch(_){return null}};
+    const lab=x=>x==="granted"?t("permGranted"):x==="denied"?t("permDenied"):x==="prompt"?t("permPrompt"):"–";
+    const c=await st("camera"),m=await st("microphone");e.textContent=`${t("permCam")}: ${lab(c)} · ${t("permMic")}: ${lab(m)}`;e.classList.toggle("ok",c==="granted"&&m==="granted")})();
   bindCloud();
   $("#langSel").onchange=e=>{lang=e.target.value;ls.set("ob_lang",lang);applyLang()};
   s.querySelectorAll("[data-mv]").forEach(x=>x.onchange=()=>{catalog[+x.dataset.mv].cat=x.value;saveCatalog();renderSettings();renderPick();render()});
