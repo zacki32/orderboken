@@ -513,7 +513,7 @@ const t=k=>T[lang][k]??T.sv[k];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>(Math.round(n*100)/100).toLocaleString(LOC());
-const APP_VERSION="26 · konto";
+const APP_VERSION="27 · konto + vikt";
 const UNITS=["kg","kartong","st","låda","liter","paket"];
 
 const CATS=[["kyckling","🐔","catKyckling"],["kott","🐄","catKott"],["lamm","🐑","catLamm"],["ovrigt","🍟","catOvrigt"]];
@@ -1101,17 +1101,32 @@ function frameCrop(r={x:.06,y:.22,w:.88,h:.56},maxW=2200,stretch=true){
   const k=255/Math.max(1,hi-lo);for(let i=0;i<a.length;i+=4){const g=Math.max(0,Math.min(255,(a[i]-lo)*k));a[i]=a[i+1]=a[i+2]=g}
   x.putImageData(d,0,0);return c;
 }
-// pick the weight: a number followed by "kg" wins; otherwise the biggest printed number
-function pickWeight(data){
-  const words=(data.words||[]).map(w=>({t:String(w.text).trim(),h:w.bbox?w.bbox.y1-w.bbox.y0:0})).filter(w=>w.t);
-  const txt=String(data.text||"").replace(/(\d)[ \t]*[,.][ \t]*(\d)/g,"$1.$2");
-  const num=x=>Number(String(x).replace(",","."));
-  const withKg=[...txt.matchAll(/(?<![\d.])(\d{1,3}(?:\.\d{1,3})?)[ \t]*k(?:[ \t]*[gq9])?s?(?![a-z\d])/gi)].map(m=>num(m[1])).filter(v=>v>0&&v<=100);
-  if(withKg.length){let best=withKg[0],bh=-1;for(const v of withKg){const w=words.find(w=>num(w.t.replace(/kg/i,""))===v);if(w&&w.h>bh){bh=w.h;best=v}}return{kg:best,sure:true}}
-  const withLb=[...txt.matchAll(/(?<![\d.])(\d{1,3}(?:\.\d{1,3})?)[ \t]*l[ \t]*b[ \t]*s?(?![a-z\d])/gi)].map(m=>num(m[1])*0.45359237).filter(v=>v>0&&v<=100);
-  if(withLb.length)return{kg:Math.round(withLb[0]*1000)/1000,sure:true,lb:true};
-  const nums=words.map(w=>({v:num(w.t.replace(/[^\d.,]/g,"")),h:w.h,s:w.t})).filter(w=>/\d/.test(w.s)&&w.v>0&&w.v<=100&&!/\d{5,}/.test(w.s));
-  if(!nums.length)return null;nums.sort((a,b)=>b.h-a.h);return{kg:nums[0].v,sure:false};
+// pick the weight from what the text reader saw: every number gets a score from its size on the label,
+// how sure the reader was, and whether "kg"/"lbs" stands right after it; the best score wins
+function pickWeight(data,canvasH){
+  let words=(data.words||[]).map(w=>({t:String(w.text).trim(),h:w.bbox?w.bbox.y1-w.bbox.y0:0,c:w.confidence==null?90:w.confidence})).filter(w=>w.t);
+  if(!words.length)words=String(data.text||"").split(/\s+/).filter(Boolean).map(t=>({t,h:10,c:90}));
+  // glue split decimals back together: "7" ",24" / "7," "24"
+  const tk=[];for(const w of words){const p=tk[tk.length-1];
+    if(p&&/^\d+$/.test(p.t)&&/^[.,]\d{1,3}$/.test(w.t)){p.t+=w.t;continue}
+    if(p&&/^\d+[.,]$/.test(p.t)&&/^\d{1,3}(k.*|l.*)?$/i.test(w.t)){p.t+=w.t;continue}
+    tk.push({...w})}
+  const H=canvasH||Math.max(1,...tk.map(w=>w.h)),cands=[];
+  for(let i=0;i<tk.length;i++){
+    const m=tk[i].t.match(/^(\d{1,4}(?:[.,]\d{1,3})?)(kg?s?|k[q9]|lbs?)?$/i);if(!m)continue;
+    let unit=m[2]||"";const nx=tk[i+1]&&tk[i+1].t;
+    if(!unit&&nx&&/^(k[gq9]s?|kg|lbs?)$/i.test(nx))unit=nx;
+    const dec=/[.,]/.test(m[1]),v=Number(m[1].replace(",","."));
+    unit=/^l/i.test(unit)?"lb":(/^k[gq9]/i.test(unit)||(/^k$/i.test(unit)&&dec))?"kg":"";
+    if(!(v>0)||v>2000)continue;
+    if(!unit&&!dec&&v>=1990&&v<=2099)continue;            // a year on a date, not a weight
+    if(tk[i].c<45&&!unit)continue;                          // a speck the reader was unsure about
+    const score=(tk[i].h/H)*(unit?1.6:1)*(Math.max(30,tk[i].c)/100);
+    cands.push({kg:unit==="lb"?Math.round(v*0.45359237*1000)/1000:v,sure:!!unit,lb:unit==="lb",score,h:tk[i].h});
+  }
+  if(!cands.length)return null;cands.sort((a,b)=>b.score-a.score);
+  const best=cands[0];if(!best.sure&&cands.length===1)best.sure=true;   // only one clear number on the label
+  return best;
 }
 function addKgBox(kg,how){scanS.boxes.push({id:how+Date.now()+"_"+scanS.boxes.length,code:"",gtin:null,kg,manual:how!=="o",ocr:how==="o",t:Date.now()});saveScan();renderScanHead();beep(true);flash(true)}
 async function readWeight(){
@@ -1123,8 +1138,9 @@ async function readWeight(){
     const W={x:.06,y:.22,w:.88,h:.56},M={x:.2,y:.3,w:.6,h:.4};
     const passes=[[W,2200,"11",false],[M,2400,"11",false],[W,2600,"6",true],[M,3000,"6",true]];
     let pick=null;
-    for(const [rg,mw,psm,st] of passes){const c=frameCrop(rg,mw,st);if(!c)break;await w.setParameters({tessedit_pageseg_mode:psm});
-      const pk=pickWeight((await w.recognize(c)).data);if(pk&&pk.sure){pick=pk;break}if(pk&&!pick)pick=pk}
+    // the clean first tries count; the extra-contrast tries are only used when nothing was found
+    for(const [rg,mw,psm,st] of passes){if(pick&&st)break;const c=frameCrop(rg,mw,st);if(!c)break;await w.setParameters({tessedit_pageseg_mode:psm});
+      const pk=pickWeight((await w.recognize(c)).data,c.height);if(pk&&(!pick||pk.score>pick.score))pick=pk;if(pick&&pick.sure)break}
     await w.setParameters({tessedit_pageseg_mode:"11"});
     if(!pick){beep(false);smsg(t("ocrNone"),"warn");return}
     let kg=Math.round(pick.kg*1000)/1000;
