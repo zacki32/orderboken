@@ -141,6 +141,41 @@ li:last-child{border-bottom:0}
 .wkprint{margin:0 0 10px}
 .slip.hist{border-top-color:var(--ok)}
 .week .slip{animation:none}
+.scanbtn{width:100%;min-height:62px;margin-top:10px;border-radius:16px;font:800 20px Archivo,"Noto Sans Arabic",sans-serif;background:var(--ok);border-color:var(--ok);color:#fff}
+.scanbtn[hidden]{display:none}
+.scan{position:fixed;inset:0;z-index:30;background:#111;color:#fff;display:flex;flex-direction:column;overflow-y:auto;padding-top:env(safe-area-inset-top)}
+.scan[hidden]{display:none}
+#scanLive{display:flex;flex-direction:column;min-height:100%}
+.shead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px}
+.sx{flex:none;min-width:50px;background:#2a2a2a;color:#fff;border-color:#444;font-size:20px}
+.sumtop{display:flex;justify-content:space-between;align-items:center}
+.scount{font:800 46px/1 Archivo,"Noto Sans Arabic",sans-serif;font-variant-numeric:tabular-nums}
+#sCountL{font-size:20px;font-weight:700}
+.skg{font:800 30px Archivo,"Noto Sans Arabic",sans-serif;font-variant-numeric:tabular-nums;color:#a8e6b4}
+.svid{position:relative;background:#000;flex:1 1 auto;min-height:38vh;max-height:56vh;overflow:hidden}
+.svid video{width:100%;height:100%;object-fit:cover;display:block}
+.saim{position:absolute;left:8%;right:8%;top:30%;bottom:30%;border:3px solid rgba(255,255,255,.85);border-radius:14px;box-shadow:0 0 0 2000px rgba(0,0,0,.25)}
+.sflash{position:absolute;inset:0;background:#2f6b3a;opacity:0;pointer-events:none;transition:opacity .35s}
+.sflash.on{opacity:.55;transition:none}
+.sflash.warn{background:#b45309}
+.smsg{min-height:56px;padding:10px 16px;font-size:20px;font-weight:700;line-height:1.3}
+.smsg.ok{color:#a8e6b4}.smsg.warn{color:#fbbf72}
+.sbtns{display:flex;gap:8px;padding:0 16px 10px;flex-wrap:wrap}
+.sbtns button{flex:1 1 120px;min-height:58px;font-size:18px;background:#2a2a2a;color:#fff;border-color:#444}
+.sbtns .pri{background:var(--ok);border-color:var(--ok);flex:1 1 100%}
+.slast{padding:0 16px calc(16px + env(safe-area-inset-bottom));font-size:16px;color:#ccc}
+.slast div{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #333}
+#scanSum{background:var(--bg);color:var(--ink);min-height:100%;padding:16px max(5vw,16px) calc(24px + env(safe-area-inset-bottom))}
+.sumbig{font:800 34px/1.1 Archivo,"Noto Sans Arabic",sans-serif;margin:4px 0 2px}
+.sumgrp{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:12px}
+.sumgrp h3{margin:0 0 4px;font:800 19px Archivo,"Noto Sans Arabic"}
+.sumgrp.need{border:2px dashed var(--red)}
+.expect{display:flex;gap:8px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.expect input{width:110px;font-size:22px;text-align:center}
+.sumstate{font-weight:800;font-size:18px;margin-top:8px}
+.sumstate.warn{color:var(--red)}.sumstate.ok{color:var(--ok)}
+.boxrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:17px}
+.boxrow span{flex:1}
 .editbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:10px 12px;border-radius:12px;background:#fff3cd;color:#5a4300;font-weight:700;font-size:17px}
 .editbar .small{flex:none;white-space:nowrap;width:auto}
 .qn small{font:600 13px Inter,"Noto Sans Arabic"}
@@ -252,6 +287,7 @@ li{font-size:19px;padding:9px 0}
 <section class="settings" id="settings" hidden></section>
 <section class="feed" id="feed">
 <input class="fld who" id="who" dir="auto" list="whoList" autocomplete="off" enterkeyhint="done"><datalist id="whoList"></datalist>
+<button class="scanbtn" id="scanBtn" hidden>📦</button>
 <div class="cats" id="cats"></div>
 <div id="cart"></div>
 <button class="pri savebig" id="cartSave">💾</button>
@@ -276,6 +312,16 @@ li{font-size:19px;padding:9px 0}
 <button role="tab" data-v="hist"><span class="ico">✅</span><span data-t="tDelivShort">Levererat</span></button>
 </nav>
 <div class="toast" id="toast" role="status" hidden></div>
+<div class="scan" id="scan" hidden>
+  <div id="scanLive">
+    <div class="shead"><div><span class="scount" id="sCount">0</span> <span id="sCountL"></span></div><div class="skg" id="sKg">0 kg</div><button class="sx" id="sClose">✕</button></div>
+    <div class="svid"><video id="sVideo" playsinline muted autoplay></video><div class="saim"></div><div class="sflash" id="sFlash"></div></div>
+    <div class="smsg" id="sMsg" role="status"></div>
+    <div class="sbtns"><button id="sTorch" hidden></button><button id="sManual"></button><button class="pri" id="sDone"></button></div>
+    <div class="slast" id="sLast"></div>
+  </div>
+  <div id="scanSum" hidden></div>
+</div>
 <div id="printArea" aria-hidden="true"></div>
 <div class="sheet" id="sheet" hidden><div class="sheetbox" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
 <div class="sheethead"><h2 id="sheetTitle"></h2><span class="sheetmsg" id="sheetMsg"></span><button id="sheetClose" data-t="done">Klar</button></div>
@@ -408,6 +454,16 @@ Object.assign(T.en,{"histSearch": "Search customer, product or week – e.g. wee
 Object.assign(T.pl,{"histSearch": "Szukaj klienta, produktu lub tygodnia – np. tydzień 28 2025", "jumpWeek": "📅 Przejdź do tygodnia…", "storeUsed": "Użyte miejsce: {p} %", "storeFull": "Pamięć telefonu jest pełna! Od razu zapisz kopię w ⚙."});
 Object.assign(T.da,{"histSearch": "Søg kunde, vare eller uge – f.eks. uge 28 2025", "jumpWeek": "📅 Gå til uge…", "storeUsed": "Brugt lagerplads: {p} %", "storeFull": "Telefonens lager er fuldt! Gem en kopi under ⚙ med det samme."});
 Object.assign(T.ar,{"histSearch": "ابحث عن زبون أو منتج أو أسبوع – مثلاً الأسبوع 28 2025", "jumpWeek": "📅 انتقل إلى أسبوع…", "storeUsed": "المساحة المستخدمة: {p} ٪", "storeFull": "ذاكرة الهاتف ممتلئة! احفظ نسخة من ⚙ فوراً."});
+Object.assign(T.sv,{"scanBtn": "📦 Skanna pall", "scanCont": "📦 Fortsätt skanna ({n} lådor)", "boxes": "lådor", "box1": "låda", "noKgBoxes": "{n} utan vikt", "manualBox": "+ Låda utan kod", "manualQ": "Vikt på lådan i kg (t.ex. 7,25):", "scanDone": "Klar ✓", "scanHint": "Rikta kameran mot streckkoden på en låda i taget.", "scanned": "✓ Låda {n}: {kg}", "scannedNoKg": "✓ Låda {n} (ingen vikt i koden)", "already": "Redan skannad – den här lådan är redan räknad.", "camDenied": "Kameran gick inte att starta. Tillåt kameran för appen i telefonens inställningar. Du kan ändå lägga till lådor för hand.", "expectQ": "Hur många lådor står det på pallen? (frivilligt)", "missing": "⚠ {n} lådor saknas", "missing1": "⚠ 1 låda saknas", "tooMany": "⚠ {n} fler skannade än på pallen – kontrollera listan", "match": "✓ Stämmer med pallen", "addMissing": "+ Lägg till saknad låda", "chooseProd": "Välj vara", "changeProd": "Byt vara", "unknownGoods": "Okänd vara", "addToDelivery": "✓ Lägg till i inleveransen", "contScan": "‹ Fortsätt skanna", "discardScan": "Släng skanningen", "discardQ": "Släng alla skannade lådor?", "boxList": "Alla lådor", "manualTag": "för hand", "editKgQ": "Ny vikt i kg:", "needProd": "Välj vara för alla grupper först.", "addedScan": "Tillagt i inleveransen:", "torch": "🔦 Lampa", "scanTip": "Håll telefonen still 10–20 cm från etiketten.", "chooseTitle": "Vilken vara är det?"});
+Object.assign(T.en,{"scanBtn": "📦 Scan pallet", "scanCont": "📦 Continue scanning ({n} boxes)", "boxes": "boxes", "box1": "box", "noKgBoxes": "{n} without weight", "manualBox": "+ Box without code", "manualQ": "Weight of the box in kg (e.g. 7.25):", "scanDone": "Done ✓", "scanHint": "Point the camera at the barcode on one box at a time.", "scanned": "✓ Box {n}: {kg}", "scannedNoKg": "✓ Box {n} (no weight in the code)", "already": "Already scanned – this box is already counted.", "camDenied": "The camera could not start. Allow the camera for the app in the phone settings. You can still add boxes by hand.", "expectQ": "How many boxes are on the pallet? (optional)", "missing": "⚠ {n} boxes missing", "missing1": "⚠ 1 box missing", "tooMany": "⚠ {n} more scanned than on the pallet – check the list", "match": "✓ Matches the pallet", "addMissing": "+ Add missing box", "chooseProd": "Choose product", "changeProd": "Change product", "unknownGoods": "Unknown product", "addToDelivery": "✓ Add to the delivery", "contScan": "‹ Continue scanning", "discardScan": "Discard the scan", "discardQ": "Discard all scanned boxes?", "boxList": "All boxes", "manualTag": "by hand", "editKgQ": "New weight in kg:", "needProd": "Choose a product for every group first.", "addedScan": "Added to the delivery:", "torch": "🔦 Light", "scanTip": "Hold the phone still 10–20 cm from the label.", "chooseTitle": "Which product is it?"});
+Object.assign(T.pl,{"scanBtn": "📦 Skanuj paletę", "scanCont": "📦 Skanuj dalej ({n} kartonów)", "boxes": "kartonów", "box1": "karton", "noKgBoxes": "{n} bez wagi", "manualBox": "+ Karton bez kodu", "manualQ": "Waga kartonu w kg (np. 7,25):", "scanDone": "Gotowe ✓", "scanHint": "Kieruj kamerę na kod kreskowy jednego kartonu naraz.", "scanned": "✓ Karton {n}: {kg}", "scannedNoKg": "✓ Karton {n} (brak wagi w kodzie)", "already": "Już zeskanowany – ten karton jest już policzony.", "camDenied": "Nie udało się uruchomić kamery. Zezwól aplikacji na kamerę w ustawieniach telefonu. Nadal możesz dodawać kartony ręcznie.", "expectQ": "Ile kartonów jest na palecie? (opcjonalnie)", "missing": "⚠ Brakuje {n} kartonów", "missing1": "⚠ Brakuje 1 kartonu", "tooMany": "⚠ Zeskanowano {n} więcej niż na palecie – sprawdź listę", "match": "✓ Zgadza się z paletą", "addMissing": "+ Dodaj brakujący karton", "chooseProd": "Wybierz produkt", "changeProd": "Zmień produkt", "unknownGoods": "Nieznany produkt", "addToDelivery": "✓ Dodaj do dostawy", "contScan": "‹ Skanuj dalej", "discardScan": "Odrzuć skanowanie", "discardQ": "Odrzucić wszystkie zeskanowane kartony?", "boxList": "Wszystkie kartony", "manualTag": "ręcznie", "editKgQ": "Nowa waga w kg:", "needProd": "Najpierw wybierz produkt dla każdej grupy.", "addedScan": "Dodano do dostawy:", "torch": "🔦 Latarka", "scanTip": "Trzymaj telefon nieruchomo 10–20 cm od etykiety.", "chooseTitle": "Jaki to produkt?"});
+Object.assign(T.da,{"scanBtn": "📦 Scan palle", "scanCont": "📦 Fortsæt scanning ({n} kasser)", "boxes": "kasser", "box1": "kasse", "noKgBoxes": "{n} uden vægt", "manualBox": "+ Kasse uden kode", "manualQ": "Kassens vægt i kg (f.eks. 7,25):", "scanDone": "Færdig ✓", "scanHint": "Ret kameraet mod stregkoden på én kasse ad gangen.", "scanned": "✓ Kasse {n}: {kg}", "scannedNoKg": "✓ Kasse {n} (ingen vægt i koden)", "already": "Allerede scannet – denne kasse er allerede talt.", "camDenied": "Kameraet kunne ikke starte. Tillad kameraet for appen i telefonens indstillinger. Du kan stadig tilføje kasser i hånden.", "expectQ": "Hvor mange kasser står der på pallen? (valgfrit)", "missing": "⚠ {n} kasser mangler", "missing1": "⚠ 1 kasse mangler", "tooMany": "⚠ {n} flere scannet end på pallen – tjek listen", "match": "✓ Passer med pallen", "addMissing": "+ Tilføj manglende kasse", "chooseProd": "Vælg vare", "changeProd": "Skift vare", "unknownGoods": "Ukendt vare", "addToDelivery": "✓ Tilføj til indleveringen", "contScan": "‹ Fortsæt scanning", "discardScan": "Kassér scanningen", "discardQ": "Kassér alle scannede kasser?", "boxList": "Alle kasser", "manualTag": "i hånden", "editKgQ": "Ny vægt i kg:", "needProd": "Vælg vare for alle grupper først.", "addedScan": "Tilføjet til indleveringen:", "torch": "🔦 Lys", "scanTip": "Hold telefonen stille 10–20 cm fra etiketten.", "chooseTitle": "Hvilken vare er det?"});
+Object.assign(T.ar,{"scanBtn": "📦 مسح المنصّة", "scanCont": "📦 متابعة المسح ({n} كرتونة)", "boxes": "كراتين", "box1": "كرتونة", "noKgBoxes": "{n} بدون وزن", "manualBox": "+ كرتونة بدون رمز", "manualQ": "وزن الكرتونة بالكيلو (مثلاً 7,25):", "scanDone": "تم ✓", "scanHint": "وجّه الكاميرا نحو الباركود على كرتونة واحدة في كل مرة.", "scanned": "✓ كرتونة {n}: {kg}", "scannedNoKg": "✓ كرتونة {n} (لا يوجد وزن في الرمز)", "already": "تم مسحها من قبل – هذه الكرتونة محسوبة.", "camDenied": "تعذّر تشغيل الكاميرا. اسمح للتطبيق باستخدام الكاميرا من إعدادات الهاتف. يمكنك إضافة الكراتين يدوياً.", "expectQ": "كم كرتونة على المنصّة؟ (اختياري)", "missing": "⚠ تنقص {n} كراتين", "missing1": "⚠ تنقص كرتونة واحدة", "tooMany": "⚠ تم مسح {n} أكثر مما على المنصّة – راجع القائمة", "match": "✓ مطابق للمنصّة", "addMissing": "+ أضف الكرتونة الناقصة", "chooseProd": "اختر المنتج", "changeProd": "غيّر المنتج", "unknownGoods": "منتج غير معروف", "addToDelivery": "✓ أضف إلى الشحنة", "contScan": "‹ متابعة المسح", "discardScan": "تجاهل المسح", "discardQ": "تجاهل كل الكراتين الممسوحة؟", "boxList": "كل الكراتين", "manualTag": "يدوياً", "editKgQ": "الوزن الجديد بالكيلو:", "needProd": "اختر المنتج لكل مجموعة أولاً.", "addedScan": "أُضيف إلى الشحنة:", "torch": "🔦 ضوء", "scanTip": "ثبّت الهاتف على بعد 10–20 سم من الملصق.", "chooseTitle": "ما هو المنتج؟"});
+Object.assign(T.sv,{"palletLabel": "Det här är pallens etikett – skanna lådorna en i taget.", "notBox": "Okänd kod – det här är inte en lådetikett."});
+Object.assign(T.en,{"palletLabel": "This is the pallet label – scan the boxes one at a time.", "notBox": "Unknown code – this is not a box label."});
+Object.assign(T.pl,{"palletLabel": "To etykieta palety – skanuj kartony pojedynczo.", "notBox": "Nieznany kod – to nie jest etykieta kartonu."});
+Object.assign(T.da,{"palletLabel": "Dette er pallens etiket – scan kasserne én ad gangen.", "notBox": "Ukendt kode – dette er ikke en kasseetiket."});
+Object.assign(T.ar,{"palletLabel": "هذا ملصق المنصّة – امسح الكراتين واحدة تلو الأخرى.", "notBox": "رمز غير معروف – هذا ليس ملصق كرتونة."});
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){if(!ls._warned){ls._warned=true;setTimeout(()=>{try{alert(T[lang]?T[lang].storeFull:T.sv.storeFull)}catch(_){}},0)}}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let lang=ls.get("ob_lang","sv");if(!["sv","en","pl","da","ar"].includes(lang))lang="sv";
 const LOC=()=>({sv:"sv-SE",en:"en-GB",pl:"pl-PL",da:"da-DK",ar:"ar"})[lang];
@@ -415,7 +471,7 @@ const t=k=>T[lang][k]??T.sv[k];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>(Math.round(n*100)/100).toLocaleString(LOC());
-const APP_VERSION="21 · sök vecka";
+const APP_VERSION="22 · skanna pall";
 const UNITS=["kg","kartong","st","låda","liter","paket"];
 
 const CATS=[["kyckling","🐔","catKyckling"],["kott","🐄","catKott"],["lamm","🐑","catLamm"],["ovrigt","🍟","catOvrigt"]];
@@ -783,6 +839,7 @@ function renderPick(){
   $("#cart").querySelectorAll("[data-inc]").forEach(b=>b.onclick=()=>set(b.dataset.inc,c.items.find(i=>i.product===b.dataset.inc).qty+1));
   $("#cart").querySelectorAll("[data-dec]").forEach(b=>b.onclick=()=>set(b.dataset.dec,c.items.find(i=>i.product===b.dataset.dec).qty-1));
   $("#cart").querySelectorAll("[data-crm]").forEach(b=>b.onclick=()=>set(b.dataset.crm,0));
+  const scb=$("#scanBtn");scb.hidden=!isIn;scb.textContent=scanS.boxes.length?t("scanCont").replace("{n}",scanS.boxes.length):t("scanBtn");
   const sb=$("#cartSave");sb.textContent=c.editId?t("saveEdit"):isIn?t("saveIn"):t("saveNext");sb.disabled=!c.items.length;
 }
 $("#who").oninput=e=>{cart().who=e.target.value;saveCarts()};
@@ -800,7 +857,7 @@ function editSaved(rec,isIn){
 }
 let sheetCat=null,sheetEdit=false,qtyCommit=null,sheetQ="";
 function openSheet(cat){sheetCat=cat;sheetEdit=false;sheetQ="";$("#sheet").hidden=false;$("#sheetMsg").textContent="";showList();document.body.style.overflow="hidden"}
-function closeSheet(){if(qtyCommit){const f=qtyCommit;qtyCommit=null;f()}$("#sheet").hidden=true;document.body.style.overflow="";renderPick()}
+function closeSheet(){$("#sheet").style.zIndex="";$("#sheetClose").onclick=closeSheet;if(qtyCommit){const f=qtyCommit;qtyCommit=null;f()}$("#sheet").hidden=true;document.body.style.overflow="";renderPick()}
 $("#sheetClose").onclick=closeSheet;
 $("#sheet").onclick=e=>{if(e.target.id==="sheet")closeSheet()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden)closeSheet()});
@@ -876,6 +933,157 @@ $("#cartSave").onclick=()=>{
   $("#who").focus();
 };
 $("#textTog").onclick=()=>{const b=$("#textBox");b.hidden=!b.hidden;if(!b.hidden)$("#inp").focus()};
+
+/* ---------- scan a pallet: one barcode per box, count boxes and add up the weight ---------- */
+// GS1-128 labels on meat boxes: (01) GTIN, (310n) net weight kg, (21) serial, (00) SSCC ...
+function parseGS1(raw){
+  const out={code:String(raw)};let s=String(raw).trim().replace(/^\](C1|e0|d2|Q3)/,"");
+  if(/\(\d{2,4}\)/.test(s))s=s.replace(/\s+/g,"").replace(/\((\d{2,4})\)/g,(m,ai,off)=>(off?"\x1d":"")+ai);
+  s=s.replace(/^\x1d+/,"");
+  if(!/^(00|01|02)\d/.test(s)){if(/^\d{8,14}$/.test(s))out.gtin=s.padStart(14,"0");return out}
+  const FIX={"00":18,"01":14,"02":14,"11":6,"12":6,"13":6,"15":6,"16":6,"17":6,"20":2};
+  let i=0,guard=0;
+  while(i<s.length&&guard++<40){
+    if(s[i]==="\x1d"){i++;continue}
+    const two=s.substr(i,2),three=s.substr(i,3),four=s.substr(i,4);let ai=null,len=null;
+    if(FIX[two]){ai=two;len=FIX[two]}
+    else if(/^3[1-6]\d\d$/.test(four)){ai=four;len=6}
+    else if(/^41[0-7]$/.test(three)){ai=three;len=13}
+    else if(/^(10|21|22|30|37|9\d)$/.test(two)){ai=two}
+    else if(/^(240|241|250|251|400|401|403|420|421|422)$/.test(three)){ai=three}
+    else if(/^(7003|7030|8008|8020)$/.test(four)){ai=four}
+    else break;
+    i+=ai.length;let val;
+    if(len){val=s.substr(i,len);i+=len}else{const g=s.indexOf("\x1d",i);val=g<0?s.slice(i):s.slice(i,g);i=g<0?s.length:g+1}
+    if(ai==="01"||ai==="02")out.gtin=val;else if(ai==="00")out.sscc=val;else if(ai==="21")out.serial=val;else if(ai==="10")out.batch=val;
+    else if(/^310\d$/.test(ai))out.kg=Number(val)/10**Number(ai[3]);
+    else if(/^320\d$/.test(ai))out.lb=Number(val)/10**Number(ai[3]);
+    else if(/^330\d$/.test(ai))out.gross=Number(val)/10**Number(ai[3]);
+  }
+  if(out.kg==null&&out.lb!=null)out.kg=Math.round(out.lb*0.45359237*1000)/1000;
+  if(out.kg==null&&out.gross!=null)out.kg=out.gross;
+  if(out.kg!=null)out.kg=Math.round(out.kg*1000)/1000;
+  return out;
+}
+let scanS=(()=>{try{const x=JSON.parse(ls.get("ob_scan",""));if(x&&Array.isArray(x.boxes))return x}catch(e){}return{boxes:[],expected:null,prod:{}}})();
+let gtinMap=(()=>{try{return JSON.parse(ls.get("ob_gtin",""))||{}}catch(e){return{}}})();
+const saveScan=()=>ls.set("ob_scan",JSON.stringify(scanS)),saveGtin=()=>ls.set("ob_gtin",JSON.stringify(gtinMap));
+const fmtKg=v=>(Math.round(v*1000)/1000).toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:3})+" kg";
+const boxWord=n=>n===1?t("box1"):t("boxes");
+let cam=null,detector=null,zx=null,scanLoop=null,seen={},audioCtx=null,lastMsgAt=0;
+function beep(ok){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.frequency.value=ok?1500:420;g.gain.value=.18;o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+(ok?.09:.25))}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate(ok?70:[60,60,60])}catch(e){}}
+function flash(ok){const f=$("#sFlash");f.classList.toggle("warn",!ok);f.classList.add("on");setTimeout(()=>f.classList.remove("on"),60)}
+function smsg(txt,cls){const m=$("#sMsg");m.textContent=txt;m.className="smsg "+(cls||"")}
+function renderScanHead(){
+  const b=scanS.boxes,kg=b.reduce((a,x)=>a+(x.kg||0),0),nk=b.filter(x=>x.kg==null).length;
+  $("#sCount").textContent=b.length;$("#sCountL").textContent=boxWord(b.length);
+  $("#sKg").textContent=fmtKg(kg)+(nk?" · "+t("noKgBoxes").replace("{n}",nk):"");
+  $("#sLast").innerHTML=b.slice(-5).reverse().map((x,i)=>`<div><span>${b.length-i}. ${esc(scanProdName(x)||x.gtin||"")}${x.manual?" ("+t("manualTag")+")":""}</span><b>${x.kg!=null?fmtKg(x.kg):"–"}</b></div>`).join("");
+}
+const scanProdName=x=>x.gtin&&(scanS.prod[x.gtin]||gtinMap[x.gtin])||(x.gtin?"":scanS.prod.manual)||"";
+// one barcode seen in the camera
+function onCode(raw){
+  const now=Date.now(),last=seen[raw]||0;seen[raw]=now;
+  if(now-last<1500)return;                       // still the same box in view
+  const g=parseGS1(raw);
+  if(!g.gtin&&g.kg==null){beep(false);flash(false);smsg(g.sscc?t("palletLabel"):t("notBox"),"warn");return}   // pallet label or some other code: not a box
+  const uniq=g.sscc||(g.gtin&&g.serial?g.gtin+"|"+g.serial:null);
+  if(uniq&&scanS.boxes.some(x=>x.uniq===uniq)){beep(false);flash(false);smsg(t("already"),"warn");return}
+  scanS.boxes.push({id:"b"+now+"_"+scanS.boxes.length,code:raw,gtin:g.gtin||null,kg:g.kg??null,uniq,t:now});saveScan();
+  const n=scanS.boxes.length;beep(true);flash(true);
+  smsg(g.kg!=null?t("scanned").replace("{n}",n).replace("{kg}",fmtKg(g.kg)):t("scannedNoKg").replace("{n}",n),"ok");renderScanHead();
+}
+async function startCam(){
+  smsg(t("scanHint"));
+  try{
+    cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}},audio:false});
+  }catch(e){smsg(t("camDenied"),"warn");return}
+  const v=$("#sVideo");v.srcObject=cam;try{await v.play()}catch(e){}
+  const tr=cam.getVideoTracks()[0],caps=tr.getCapabilities?tr.getCapabilities():{};
+  const tb=$("#sTorch");tb.hidden=!caps.torch;let torchOn=false;tb.onclick=()=>{torchOn=!torchOn;tr.applyConstraints({advanced:[{torch:torchOn}]}).catch(()=>{})};
+  if(!detector&&!zx&&"BarcodeDetector" in window){try{const f=await BarcodeDetector.getSupportedFormats();
+    if(f.includes("code_128"))detector=new BarcodeDetector({formats:f.filter(x=>["code_128","ean_13","ean_8","qr_code","data_matrix","itf","upc_a"].includes(x))})}catch(e){}}
+  if(!detector&&!zx){try{if(!window.ZXing)await loadScript("zxing.min.js");
+    const h=new Map();h.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.CODE_128,ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,ZXing.BarcodeFormat.QR_CODE,ZXing.BarcodeFormat.DATA_MATRIX,ZXing.BarcodeFormat.ITF]);
+    h.set(ZXing.DecodeHintType.TRY_HARDER,true);h.set(ZXing.DecodeHintType.ASSUME_GS1,true);
+    const r=new ZXing.MultiFormatReader();r.setHints(h);const c=document.createElement("canvas");zx={r,c,x:c.getContext("2d",{willReadFrequently:true})}}catch(e){smsg(t("camDenied"),"warn");return}}
+  const tick=async()=>{
+    if(!cam)return;
+    try{
+      if(v.readyState>=2){
+        if(detector){const codes=await detector.detect(v);for(const c of codes)if(c.rawValue)onCode(c.rawValue)}
+        else{const vw=v.videoWidth,vh=v.videoHeight,sc=Math.min(1,1280/vw);zx.c.width=vw*sc|0;zx.c.height=vh*sc|0;zx.x.drawImage(v,0,0,zx.c.width,zx.c.height);
+          try{const bmp=new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(zx.c)));onCode(zx.r.decodeWithState(bmp).getText())}catch(e){}finally{try{zx.r.reset()}catch(e){}}}
+      }
+    }catch(e){}
+    scanLoop=setTimeout(tick,detector?120:60);
+  };
+  tick();
+}
+function stopCam(){clearTimeout(scanLoop);scanLoop=null;if(cam){cam.getTracks().forEach(x=>x.stop());cam=null}const v=$("#sVideo");if(v)v.srcObject=null}
+function openScan(){$("#sClose").setAttribute("aria-label",t("sClose"));$("#scan").hidden=false;$("#scanLive").hidden=false;$("#scanSum").hidden=true;document.body.style.overflow="hidden";
+  $("#sManual").textContent=t("manualBox");$("#sDone").textContent=t("scanDone");$("#sTorch").textContent=t("torch");renderScanHead();seen={};startCam()}
+function closeScan(){stopCam();$("#scan").hidden=true;document.body.style.overflow="";renderPick()}
+function askKg(q,def){const a=prompt(q,def??"");if(a===null)return undefined;const v=Number(String(a).trim().replace(",","."));return v>0?Math.round(v*1000)/1000:null}
+function addManualBox(){const kg=askKg(t("manualQ"));if(kg===undefined)return;const lastG=[...scanS.boxes].reverse().find(x=>x.gtin);
+  scanS.boxes.push({id:"m"+Date.now(),code:"",gtin:lastG?lastG.gtin:null,kg,manual:true,t:Date.now()});saveScan();renderScanHead();
+  if(!$("#scanSum").hidden)renderScanSum();else smsg(t("scanned").replace("{n}",scanS.boxes.length).replace("{kg}",kg!=null?fmtKg(kg):"–"),"ok")}
+$("#scanBtn").onclick=openScan;
+$("#sManual").onclick=addManualBox;
+$("#sClose").onclick=closeScan;   // boxes stay saved: "Fortsätt skanna" picks up where you left off
+$("#sDone").onclick=()=>{stopCam();$("#scanLive").hidden=true;$("#scanSum").hidden=false;renderScanSum();$("#scan").scrollTop=0};
+document.addEventListener("visibilitychange",()=>{if($("#scan").hidden||$("#scanLive").hidden)return;if(document.hidden)stopCam();else if(!cam)startCam()});
+// summary: total, check against the pallet, which product each barcode is
+function renderScanSum(){
+  const b=scanS.boxes,kg=b.reduce((a,x)=>a+(x.kg||0),0),nk=b.filter(x=>x.kg==null).length,exp=scanS.expected;
+  const groups=new Map();for(const x of b){const k=x.gtin||"manual";if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x)}
+  const prodOf=k=>scanS.prod[k]||(k!=="manual"?gtinMap[k]:"")||"";
+  let state="";if(exp>0){const d=exp-b.length;state=d===0?`<div class="sumstate ok">${t("match")}</div>`:d>0?`<div class="sumstate warn">${d===1?t("missing1"):t("missing").replace("{n}",d)}</div><button class="pri" id="sumAddMiss" style="margin-top:8px;width:100%">${t("addMissing")}</button>`:`<div class="sumstate warn">${t("tooMany").replace("{n}",-d)}</div>`}
+  $("#scanSum").innerHTML=`<div class="sumtop"><span class="meta">📦</span><button class="small" id="sumClose">✕ ${t("sClose")}</button></div><div class="sumbig">${b.length} ${boxWord(b.length)} · ${fmtKg(kg)}</div>${nk?`<div class="meta">${t("noKgBoxes").replace("{n}",nk)}</div>`:""}
+    <div class="expect"><label for="sumExp">${t("expectQ")}</label><input class="fld" id="sumExp" type="text" inputmode="numeric" value="${exp??""}" placeholder="–"></div>${state}
+    ${[...groups].map(([k,xs])=>{const pnm=prodOf(k),gk=xs.reduce((a,x)=>a+(x.kg||0),0);
+      return `<div class="sumgrp${pnm?"":" need"}"><h3 dir="auto">${pnm?esc(pnm):t("unknownGoods")+(k!=="manual"?` <span class="meta">(…${esc(k.slice(-6))})</span>`:"")}</h3>
+        <div>${xs.length} ${boxWord(xs.length)} · <b>${fmtKg(gk)}</b></div><button class="small" data-gp="${esc(k)}" style="margin-top:8px">${pnm?t("changeProd"):t("chooseProd")}</button></div>`}).join("")}
+    <button class="pri" id="sumAdd" style="width:100%;min-height:60px;margin-top:16px;font-size:19px">${t("addToDelivery")}</button>
+    <div class="row"><button id="sumCont" style="flex:1">${t("contScan")}</button><button id="sumManual" style="flex:1">${t("manualBox")}</button></div>
+    <details style="margin-top:14px"><summary class="hint" style="cursor:pointer;min-height:40px;display:flex;align-items:center">${t("boxList")} (${b.length})</summary>
+      ${b.map((x,i)=>`<div class="boxrow"><span dir="auto">${i+1}. ${esc(prodOf(x.gtin||"manual")||x.gtin||"")}${x.manual?" ("+t("manualTag")+")":""}</span><button class="small" data-bkg="${x.id}">${x.kg!=null?fmtKg(x.kg):"–"}</button><button class="small del" data-brm="${x.id}" aria-label="${t("remove")}">✕</button></div>`).join("")}</details>
+    <button class="del" id="sumDiscard" style="width:100%;margin-top:16px">${t("discardScan")}</button>
+    <div class="status" id="sumStatus"></div>`;
+  const e=$("#sumExp");e.oninput=()=>{const v=parseInt(e.value,10);scanS.expected=v>0?v:null;saveScan();clearTimeout(e._t);e._t=setTimeout(()=>{renderScanSum();const n=$("#sumExp");n.focus();n.setSelectionRange(n.value.length,n.value.length)},700)};
+  const am=$("#sumAddMiss");if(am)am.onclick=addManualBox;
+  $("#sumManual").onclick=addManualBox;
+  $("#sumClose").onclick=closeScan;
+  $("#sumCont").onclick=()=>{$("#scanSum").hidden=true;$("#scanLive").hidden=false;renderScanHead();seen={};startCam()};
+  $("#scanSum").querySelectorAll("[data-gp]").forEach(x=>x.onclick=()=>chooseProduct(name=>{const k=x.dataset.gp;scanS.prod[k]=name;if(k!=="manual"){gtinMap[k]=name;saveGtin()}saveScan();renderScanSum()}));
+  $("#scanSum").querySelectorAll("[data-brm]").forEach(x=>x.onclick=()=>{scanS.boxes=scanS.boxes.filter(y=>y.id!==x.dataset.brm);saveScan();renderScanSum();const d=$("#scanSum details");if(d)d.open=true});
+  $("#scanSum").querySelectorAll("[data-bkg]").forEach(x=>x.onclick=()=>{const bx=scanS.boxes.find(y=>y.id===x.dataset.bkg);const v=askKg(t("editKgQ"),bx.kg!=null?String(bx.kg).replace(".",","):"");if(v===undefined)return;bx.kg=v;saveScan();renderScanSum();const d=$("#scanSum details");if(d)d.open=true});
+  $("#sumDiscard").onclick=()=>{if(!confirm(t("discardQ")))return;scanS={boxes:[],expected:null,prod:{}};saveScan();closeScan()};
+  $("#sumAdd").onclick=()=>{
+    if(!b.length){closeScan();return}
+    if([...groups.keys()].some(k=>!prodOf(k))){$("#sumStatus").textContent=t("needProd");return}
+    const c=carts.in,msg=[];
+    for(const [k,xs] of groups){const name=prodOf(k),gk=Math.round(xs.reduce((a,x)=>a+(x.kg||0),0)*1000)/1000,u=unitOf(name);
+      let it=c.items.find(i=>i.product===name);if(!it){it={product:name,qty:0,unit:u};c.items.push(it)}
+      if(u==="kg"){it.qty=Math.round((it.qty+gk)*1000)/1000;msg.push(`${fmt(gk)} kg ${name}`)}
+      else{it.qty+=xs.length;const known=xs.filter(x=>x.kg!=null);if(known.length)it.perCarton=Math.round(known.reduce((a,x)=>a+x.kg,0)/known.length*1000)/1000;msg.push(`${xs.length} ${t("krt")} ${name}${gk?` (${fmt(gk)} kg)`:""}`)}}
+    saveCarts();scanS={boxes:[],expected:null,prod:{}};saveScan();closeScan();toast(t("addedScan")+" "+msg.join(", "));
+  };
+}
+// choose any product from the list (all groups, with search)
+function chooseProduct(cb){
+  const sh=$("#sheet");sh.style.zIndex=40;sh.hidden=false;qtyCommit=null;$("#sheetMsg").textContent="";$("#sheetTitle").textContent=t("chooseTitle");
+  let cq="";
+  const draw=()=>{const list=catalog.filter(p=>!cq||prodMatch(p.name,cq));let cur=null,h="";
+    for(const p of list){if(p.cat!==cur){cur=p.cat;const x=CATS.find(y=>y[0]===p.cat);h+=`<div class="pother">${x[1]} ${t(x[2])}</div>`}h+=`<button class="prow" data-cp="${esc(p.name)}" dir="auto"><span>${esc(p.name)}</span></button>`}
+    $("#cList").innerHTML=h||`<p class="hint" style="text-align:center">${t("noMatch")}</p>`;
+    $("#cList").querySelectorAll("[data-cp]").forEach(x=>x.onclick=()=>{sh.hidden=true;sh.style.zIndex="";cb(x.dataset.cp)})};
+  $("#sheetBody").innerHTML=`<div class="pswrap"><input class="fld psearch" id="cSearch" type="search" dir="auto" autocomplete="off" placeholder="${t("searchProd")}"></div><div id="cList"></div>`;
+  $("#cSearch").oninput=e=>{cq=e.target.value;draw()};draw();
+  $("#sheetClose").onclick=()=>{sh.hidden=true;sh.style.zIndex="";$("#sheetClose").onclick=closeSheet};
+}
 
 /* ---------- reading an order ---------- */
 $("#addBtn").onclick=async()=>{
@@ -1233,7 +1441,7 @@ function applyMode(){
   if(!listening)$("#micBtn").textContent=t("micShort");
 }
 
-window.__ob={parseOffline,stockRows,parseOcr,matchCatalog,catOf,toCatalogItem,buildPrint,weekQuery,weekOf};
+window.__ob={parseOffline,stockRows,parseOcr,matchCatalog,catOf,toCatalogItem,buildPrint,weekQuery,weekOf,parseGS1};
 load();loadBig();
 // renamed products: update a saved product list and earlier orders/deliveries once
 (()=>{if(ls.get("ob_mig_names1",""))return;

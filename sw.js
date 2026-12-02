@@ -1,7 +1,7 @@
 // Offline support. The app itself is fetched fresh whenever there is internet
 // (so updates show up right away); the stored copy is only used offline.
-const CACHE = "orderboken-v3";
-const FILES = ["./", "./index.html", "./manifest.json", "./icon-180.png", "./icon-192.png", "./icon-512.png"];
+const CACHE = "orderboken-v4";
+const FILES = ["./", "./index.html", "./manifest.json", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./zxing.min.js"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))));
   self.skipWaiting();
