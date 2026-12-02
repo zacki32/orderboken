@@ -31,7 +31,12 @@ header{background:var(--red);color:#fff;padding:calc(12px + env(safe-area-inset-
 h1{font:800 clamp(24px,5vw,34px)/1.05 Archivo,"Noto Sans Arabic",sans-serif;margin:0}
 .sub{opacity:.85;font-size:14px;margin:4px 0 0}
 .lang option{color:#1d1414;background:#fff}
-select.lang{appearance:none;-webkit-appearance:none;padding:0 14px;text-align:center}
+select.hbtns{display:flex;gap:8px;align-items:center}
+.cloudbtn{position:relative;padding:0 14px}
+.cloudbtn[data-s]::after{content:"";position:absolute;top:6px;inset-inline-end:6px;width:9px;height:9px;border-radius:50%;background:#7bd88f;border:2px solid var(--red)}
+.cloudbtn[data-s=syncing]::after,.cloudbtn[data-s=offline]::after,.cloudbtn[data-s=error]::after{background:#ffc94d}
+.gsign{display:inline-flex;align-items:center;gap:8px}
+.lang{appearance:none;-webkit-appearance:none;padding:0 14px;text-align:center}
 .lang{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:999px;min-height:44px;padding:0 16px;font:600 15px Inter,"Noto Sans Arabic";cursor:pointer}
 main{max-width:1240px;margin:auto;padding:0 max(5vw,16px) calc(100px + env(safe-area-inset-bottom))}
 .feed{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:-12px;box-shadow:0 8px 24px rgba(60,10,20,.08)}
@@ -297,7 +302,7 @@ li{font-size:19px;padding:9px 0}
 </style>
 </head>
 <body>
-<header><div class="top"><h1 data-t="title">Orderboken</h1><button class="lang" id="setBtn" aria-label="⚙">⚙</button></div></header>
+<header><div class="top"><h1 data-t="title">Orderboken</h1><div class="hbtns"><button class="lang cloudbtn" id="cloudBtn" aria-label="Konto">👤</button><button class="lang" id="setBtn" aria-label="⚙">⚙</button></div></div></header>
 <main>
 <section class="settings" id="settings" hidden></section>
 <section class="feed" id="feed">
@@ -343,6 +348,7 @@ li{font-size:19px;padding:9px 0}
 <div class="sheethead"><h2 id="sheetTitle"></h2><span class="sheetmsg" id="sheetMsg"></span><button id="sheetClose" data-t="done">Klar</button></div>
 <div id="sheetBody"></div></div></div>
 
+<script src="cloud.js"></script>
 <script>
 {
 const T={
@@ -498,17 +504,22 @@ T.ar.boxRemoved="حُذفت الكرتونة {n}.";
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){if(!ls._warned){ls._warned=true;setTimeout(()=>{try{alert(T[lang]?T[lang].storeFull:T.sv.storeFull)}catch(_){}},0)}}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let lang=ls.get("ob_lang","sv");if(!["sv","en","pl","da","ar"].includes(lang))lang="sv";
 const LOC=()=>({sv:"sv-SE",en:"en-GB",pl:"pl-PL",da:"da-DK",ar:"ar"})[lang];
+Object.assign(T.sv,{"cloud": "Konto", "cloudInfo": "Logga in med Google så sparas allt på ditt konto. Logga in med samma konto på en annan telefon eller dator så finns allt där. Det som redan finns i appen följer med.", "cloudIn": "Logga in med Google", "cloudOut": "Logga ut", "cloudOutSure": "Logga ut? Tryck igen", "cloudSynced": "Allt sparat på kontot", "cloudSyncing": "Sparar på kontot…", "cloudOffline": "Ingen internet – sparas på kontot sen", "cloudErr": "Kunde inte nå kontot", "cloudLocal": "Inte inloggad – sparas bara på den här telefonen", "cloudNoNet": "Behöver internet för att logga ut, så att inget går förlorat", "cloudOutInfo": "När du loggar ut tas datan bort från den här telefonen. Den finns kvar på kontot."});
+Object.assign(T.ar,{"cloud": "الحساب", "cloudInfo": "سجّل الدخول بحساب Google ليُحفظ كل شيء في حسابك. سجّل الدخول بنفس الحساب على هاتف أو كمبيوتر آخر وستجد كل شيء هناك. ما هو موجود في التطبيق الآن يُنقل معك.", "cloudIn": "تسجيل الدخول بـ Google", "cloudOut": "تسجيل الخروج", "cloudOutSure": "تسجيل الخروج؟ اضغط مرة أخرى", "cloudSynced": "كل شيء محفوظ في الحساب", "cloudSyncing": "جارٍ الحفظ في الحساب…", "cloudOffline": "لا يوجد إنترنت – سيُحفظ في الحساب لاحقاً", "cloudErr": "تعذّر الوصول إلى الحساب", "cloudLocal": "غير مسجّل الدخول – يُحفظ على هذا الهاتف فقط", "cloudNoNet": "تحتاج إلى الإنترنت لتسجيل الخروج حتى لا يضيع شيء", "cloudOutInfo": "عند تسجيل الخروج تُحذف البيانات من هذا الهاتف وتبقى في الحساب."});
+Object.assign(T.en,{"cloud": "Account", "cloudInfo": "Sign in with Google and everything is saved to your account. Sign in with the same account on another phone or computer and it is all there. What is already in the app comes along.", "cloudIn": "Sign in with Google", "cloudOut": "Sign out", "cloudOutSure": "Sign out? Tap again", "cloudSynced": "Everything saved to the account", "cloudSyncing": "Saving to the account…", "cloudOffline": "No internet – will save to the account later", "cloudErr": "Could not reach the account", "cloudLocal": "Not signed in – saved on this phone only", "cloudNoNet": "Needs internet to sign out, so nothing is lost", "cloudOutInfo": "Signing out removes the data from this phone. It stays in the account."});
+Object.assign(T.pl,{"cloud": "Konto", "cloudInfo": "Zaloguj się przez Google, a wszystko zostanie zapisane na Twoim koncie. Zaloguj się tym samym kontem na innym telefonie lub komputerze, a wszystko tam będzie. To, co już jest w aplikacji, zostanie przeniesione.", "cloudIn": "Zaloguj się przez Google", "cloudOut": "Wyloguj", "cloudOutSure": "Wylogować? Dotknij ponownie", "cloudSynced": "Wszystko zapisane na koncie", "cloudSyncing": "Zapisywanie na koncie…", "cloudOffline": "Brak internetu – zapisze się na koncie później", "cloudErr": "Nie można połączyć się z kontem", "cloudLocal": "Niezalogowany – zapisane tylko na tym telefonie", "cloudNoNet": "Potrzebny internet, aby się wylogować, żeby nic nie przepadło", "cloudOutInfo": "Wylogowanie usuwa dane z tego telefonu. Zostają na koncie."});
+Object.assign(T.da,{"cloud": "Konto", "cloudInfo": "Log ind med Google, så gemmes alt på din konto. Log ind med samme konto på en anden telefon eller computer, så er det hele der. Det, der allerede er i appen, kommer med.", "cloudIn": "Log ind med Google", "cloudOut": "Log ud", "cloudOutSure": "Log ud? Tryk igen", "cloudSynced": "Alt gemt på kontoen", "cloudSyncing": "Gemmer på kontoen…", "cloudOffline": "Intet internet – gemmes på kontoen senere", "cloudErr": "Kunne ikke nå kontoen", "cloudLocal": "Ikke logget ind – gemmes kun på denne telefon", "cloudNoNet": "Kræver internet for at logge ud, så intet går tabt", "cloudOutInfo": "Når du logger ud, fjernes data fra denne telefon. De bliver på kontoen."});
 const t=k=>T[lang][k]??T.sv[k];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>(Math.round(n*100)/100).toLocaleString(LOC());
-const APP_VERSION="25 · skanning sparas";
+const APP_VERSION="26 · konto";
 const UNITS=["kg","kartong","st","låda","liter","paket"];
 
 const CATS=[["kyckling","🐔","catKyckling"],["kott","🐄","catKott"],["lamm","🐑","catLamm"],["ovrigt","🍟","catOvrigt"]];
 const DEFAULT_CATALOG=[{"cat": "kyckling", "name": "Kycklingfilé"}, {"cat": "kyckling", "name": "Innerfilé"}, {"cat": "kyckling", "name": "Kycklingben"}, {"cat": "kyckling", "name": "Kyckling lår"}, {"cat": "kyckling", "name": "Kyckling vingar"}, {"cat": "kyckling", "name": "Tigh"}, {"cat": "kyckling", "name": "Överlår"}, {"cat": "kyckling", "name": "Hel kyckling 7,2", "per": 7.2}, {"cat": "kyckling", "name": "Hel kyckling 7,8", "per": 7.8}, {"cat": "kyckling", "name": "Hel kyckling 8,4", "per": 8.4}, {"cat": "kyckling", "name": "Hel kyckling 9,0", "per": 9.0}, {"cat": "kyckling", "name": "Hel kyckling 9,6", "per": 9.6}, {"cat": "kyckling", "name": "Hel kyckling 10,02", "per": 10.02}, {"cat": "kyckling", "name": "Kyckling lever"}, {"cat": "kyckling", "name": "Kyckling hjärta"}, {"cat": "kyckling", "name": "Kyckling mage"}, {"cat": "kyckling", "name": "Kyckling benfri"}, {"cat": "kott", "name": "Köttfärs 10%"}, {"cat": "kott", "name": "Köttfärs 18%"}, {"cat": "kott", "name": "Köttfärs 18% MB"}, {"cat": "kott", "name": "Köttfärs 10% MB"}, {"cat": "kott", "name": "Köttfärs 18% SCAN"}, {"cat": "kott", "name": "Köttfärs 10% SCAN"}, {"cat": "kott", "name": "Innelår kött"}, {"cat": "kott", "name": "Ytterlår kött"}, {"cat": "kott", "name": "Fransiska kött"}, {"cat": "kott", "name": "Lårtunga kött"}, {"cat": "kott", "name": "Högrev"}, {"cat": "kott", "name": "Ryggbiff"}, {"cat": "kott", "name": "Oxfilé"}, {"cat": "kott", "name": "Entrecote"}, {"cat": "kott", "name": "Ryggbiff med ben"}, {"cat": "kott", "name": "Pistol"}, {"cat": "kott", "name": "Skilt"}, {"cat": "kott", "name": "Hel kalv"}, {"cat": "kott", "name": "Kalv bringa"}, {"cat": "kott", "name": "Skank"}, {"cat": "kott", "name": "Kalv rostbiff"}, {"cat": "kott", "name": "Svans"}, {"cat": "kott", "name": "Kalv fett"}, {"cat": "kott", "name": "Kalv mage"}, {"cat": "kott", "name": "Kalv fötter"}, {"cat": "kott", "name": "Shawarma fett"}, {"cat": "kott", "name": "Hals skivor"}, {"cat": "kott", "name": "Flank skivor"}, {"cat": "kott", "name": "Yttre lår skivor"}, {"cat": "kott", "name": "Flank LT"}, {"cat": "kott", "name": "Kalv lever"}, {"cat": "lamm", "name": "Lamm bringa"}, {"cat": "lamm", "name": "Hel lamm IR"}, {"cat": "lamm", "name": "Hel lamm SE"}, {"cat": "lamm", "name": "Lamm hals"}, {"cat": "lamm", "name": "Lamm fett"}, {"cat": "lamm", "name": "Lamm lägg"}, {"cat": "lamm", "name": "Lamm rostbiff"}, {"cat": "lamm", "name": "Lamm leg quarter"}, {"cat": "lamm", "name": "Lamm fötter"}, {"cat": "lamm", "name": "Lamm mage"}, {"cat": "lamm", "name": "Lamm huvud"}, {"cat": "lamm", "name": "Lamm lever"}, {"cat": "lamm", "name": "Lamm njurar"}, {"cat": "lamm", "name": "Lamm hjärta"}, {"cat": "ovrigt", "name": "Tarmar"}, {"cat": "ovrigt", "name": "Pommes"}];
 let catalog=(()=>{try{const c=JSON.parse(ls.get("ob_catalog",""));if(Array.isArray(c)&&c.length)return c}catch(e){}return DEFAULT_CATALOG.map(x=>({...x}))})();
-const saveCatalog=()=>ls.set("ob_catalog",JSON.stringify(catalog));
+const saveCatalog=()=>{ls.set("ob_catalog",JSON.stringify(catalog));if(window.Cloud)Cloud.changed("catalog")};
 const catProd=name=>catalog.find(x=>x.name===name);
 // group of any product name: from the list, else a guess from the words
 function catOf(name){const c=catProd(name);if(c)return c.cat;const n=String(name).toLowerCase();
@@ -559,6 +570,7 @@ const idb=(()=>{let dbp=null;
     set:(k,v)=>open().then(db=>new Promise((ok,no)=>{const tx=db.transaction("kv","readwrite");tx.objectStore("kv").put(v,k);tx.oncomplete=()=>ok();tx.onerror=()=>no(tx.error)}))}})();
 let idbReady=false;
 function saveBig(key,list){
+  if(window.Cloud)Cloud.changed(key===LS?"orders":key===LSIN?"received":"");
   const json=JSON.stringify(list);let quick=true;
   try{localStorage.setItem(key,json)}catch(e){quick=false;try{localStorage.removeItem(key)}catch(_){}}   // too big for quick storage: the database keeps it
   if(!idbReady&&!quick)return;
@@ -568,7 +580,7 @@ function saveBig(key,list){
 }
 // on start: the database is the full record; merge in anything newer from quick storage (same id = newest wins)
 function loadBig(){
-  Promise.all([idb.get(LS),idb.get(LSIN)]).then(([a,b])=>{
+  return Promise.all([idb.get(LS),idb.get(LSIN)]).then(([a,b])=>{
     const merge=(saved,cur)=>{if(!saved)return null;let list;try{list=JSON.parse(saved)}catch(e){return null}
       const m=new Map(list.map(x=>[x.id,x]));for(const x of cur)m.set(x.id,x);return[...m.values()]};
     const o=merge(a,orders),r=merge(b,received);idbReady=true;
@@ -1474,7 +1486,7 @@ function setupMic(){
 /* ---------- settings: API key + backup ---------- */
 function renderSettings(){
   const s=$("#settings");const has=!!getKey();
-  s.innerHTML=`<h3>${t("lang")}</h3><select class="fld" id="langSel">${[["sv","Svenska"],["en","English"],["pl","Polski"],["da","Dansk"],["ar","العربية"]].map(([k,n])=>`<option value="${k}"${k===lang?" selected":""}>${n}</option>`).join("")}</select>
+  s.innerHTML=`<h3 id="cloudSec">${t("cloud")}</h3>${cloudHTML()}<h3>${t("lang")}</h3><select class="fld" id="langSel">${[["sv","Svenska"],["en","English"],["pl","Polski"],["da","Dansk"],["ar","العربية"]].map(([k,n])=>`<option value="${k}"${k===lang?" selected":""}>${n}</option>`).join("")}</select>
     <h3>${t("sKey")}</h3><p class="hint">${t("sKeyInfo")}</p><p class="hint">${t("keyHow")}</p>
     <div class="row"><input class="fld" type="password" id="keyIn" placeholder="sk-ant-…" autocomplete="off" style="flex:1 1 220px"><button id="keySave">${t("sKeySave")}</button>${has?`<button class="del" id="keyDel">${t("sKeyDel")}</button>`:""}</div>
     <p class="hint ${has?"ok":""}">${has?t("sKeyOn"):t("sKeyOff")}</p>
@@ -1489,6 +1501,7 @@ function renderSettings(){
     <div class="row"><button id="expBtn">${t("sExport")}</button><button id="impBtn">${t("sImport")}</button><input type="file" id="impFile" accept=".json,application/json" hidden><span class="hint ok" id="impMsg"></span></div>
     <div class="row"><button id="closeSet">${t("sClose")}</button><span class="meta">Version ${APP_VERSION}</span></div>`;
   if(navigator.storage&&navigator.storage.persisted)navigator.storage.persisted().then(v=>{const e=$("#storeSafe");if(e)e.hidden=!v}).catch(()=>{});
+  bindCloud();
   $("#langSel").onchange=e=>{lang=e.target.value;ls.set("ob_lang",lang);applyLang()};
   s.querySelectorAll("[data-mv]").forEach(x=>x.onchange=()=>{catalog[+x.dataset.mv].cat=x.value;saveCatalog();renderSettings();renderPick();render()});
   s.querySelectorAll("[data-pren]").forEach(b=>b.onclick=()=>{const p=catalog[+b.dataset.pren],nn=(prompt(t("renameProdQ"),p.name)||"").trim();if(!nn||nn===p.name)return;
@@ -1509,6 +1522,40 @@ function renderSettings(){
     persist();persistIn();render();renderPick();renderSettings();$("#impMsg").textContent=t("sImported")}catch(err){$("#impMsg").textContent="⚠ "+err.message}};
   $("#closeSet").onclick=()=>{s.hidden=true};
 }
+/* ---------- Google account: everything follows the person ---------- */
+let cloudS={state:"loading",user:null},cloudArm=false,cloudMsg="";
+function cloudLine(){const st={synced:"cloudSynced",syncing:"cloudSyncing",offline:"cloudOffline",error:"cloudErr"}[cloudS.state];
+  return cloudS.user?t(st||"cloudSyncing"):t("cloudLocal")}
+function cloudHTML(){
+  const u=cloudS.user, ok=cloudS.state==="synced";
+  if(cloudS.state==="unavailable"||cloudS.state==="loading")return`<p class="hint">${esc(t("cloudLocal"))}</p>`;
+  if(!u)return`<p class="hint">${esc(t("cloudInfo"))}</p><div class="row"><button class="pri gsign" id="cloudIn">${esc(t("cloudIn"))}</button></div><p class="hint">${esc(t("cloudLocal"))}</p>`;
+  return`<p class="hint ${ok?"ok":""}"><strong dir="auto">${esc(u.name||u.email)}</strong>${u.name&&u.email?` · <span dir="ltr">${esc(u.email)}</span>`:""}<br>${ok?"✓ ":""}${esc(cloudLine())}</p>
+    <div class="row"><button class="del" id="cloudOut">${esc(cloudArm?t("cloudOutSure"):t("cloudOut"))}</button></div><p class="hint">${esc(cloudMsg||t("cloudOutInfo"))}</p>`;
+}
+function bindCloud(){
+  const i=$("#cloudIn");if(i)i.onclick=()=>window.Cloud&&Cloud.signIn();
+  const o=$("#cloudOut");if(o)o.onclick=async()=>{
+    if(!cloudArm){cloudArm=true;renderSettings();setTimeout(()=>{if(cloudArm){cloudArm=false;if(!$("#settings").hidden)renderSettings()}},4000);return}
+    cloudArm=false;o.disabled=true;const r=await Cloud.signOut();cloudMsg=r.ok?"":t("cloudNoNet");if(!$("#settings").hidden)renderSettings()};
+}
+function showCloud(s){
+  const was=!!cloudS.user;cloudS=s;const b=$("#cloudBtn");
+  b.textContent=s.user?"☁️":"👤";b.setAttribute("aria-label",s.user?cloudLine():t("cloudIn"));
+  if(s.user)b.dataset.s=s.state;else delete b.dataset.s;
+  if(!s.user&&was)cloudMsg="";
+  if(!$("#settings").hidden&&!cloudArm)renderSettings();
+}
+function startCloud(){
+  if(!window.Cloud){showCloud({state:"unavailable",user:null});return}
+  Cloud.init({
+    lists:[{name:"orders",get:()=>orders,set:l=>{orders=l;persist()}},{name:"received",get:()=>received,set:l=>{received=l;persistIn()}}],
+    docs:[{name:"catalog",get:()=>catalog,set:v=>{if(Array.isArray(v)&&v.length){catalog=v;ls.set("ob_catalog",JSON.stringify(catalog))}},reset:()=>{catalog=DEFAULT_CATALOG.map(x=>({...x}));ls.del("ob_catalog")}}],
+    onRemote:()=>{render();renderPick();if(!$("#settings").hidden)renderSettings()},
+    onState:showCloud
+  });
+}
+$("#cloudBtn").onclick=()=>{const s=$("#settings");s.hidden=false;renderSettings();const h=$("#cloudSec");if(h)h.scrollIntoView({behavior:"smooth",block:"start"})};
 $("#setBtn").onclick=()=>{const s=$("#settings");s.hidden=!s.hidden;if(!s.hidden)renderSettings()};
 
 /* ---------- language ---------- */
@@ -1551,7 +1598,7 @@ function applyMode(){
 }
 
 window.__ob={parseOffline,stockRows,parseOcr,matchCatalog,catOf,toCatalogItem,buildPrint,weekQuery,weekOf,parseGS1,pickWeight};
-load();loadBig();
+load();loadBig().finally(startCloud);
 // renamed products: update a saved product list and earlier orders/deliveries once
 (()=>{if(ls.get("ob_mig_names1",""))return;
   const ren={"Tajt":"Tigh","Leg quarter":"Lamm leg quarter"};

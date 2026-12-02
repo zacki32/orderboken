@@ -75,7 +75,11 @@ textarea{min-height:130px;resize:vertical}
 .chip b{color:var(--red)}
 .note{font-size:14px;color:var(--mut);margin:4px 0 0}
 .confirm{background:var(--tint);border-radius:10px;padding:12px;margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+[hidden]{display:none!important}
 .store{font-size:13px;color:var(--mut)}
+.acct{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px 10px;text-align:right}
+.gbtn{min-height:40px;font-size:14px;padding:0 14px}
+.store.warn::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#d89b1c;margin-right:6px}
 .store.ok::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px}
 @media(max-width:520px){.erow{grid-template-columns:minmax(0,1fr) 70px 80px 40px;gap:6px}.qty{font-size:24px}}
 </style>
@@ -83,7 +87,7 @@ textarea{min-height:130px;resize:vertical}
 <div class="wrap">
   <div class="top">
     <div><h1>Kundbeställningar</h1><p>Klistra in kundernas WhatsApp-meddelanden, så räknar appen ihop vad du ska beställa.</p></div>
-    <span class="store" id="store">Sparas på den här telefonen</span>
+    <div class="acct" id="acct"><span class="store" id="store">Sparas på den här telefonen</span><button type="button" class="gbtn" id="signIn" hidden><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.2l7.8 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.8-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.8 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Logga in med Google</button><button type="button" class="link" id="signOut" hidden>Logga ut</button></div>
   </div>
 
   <div class="grid">
@@ -140,6 +144,7 @@ textarea{min-height:130px;resize:vertical}
   </div>
 </div>
 
+<script src="../cloud.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -430,12 +435,13 @@ async function learn(rowsEl){
   const keys=Object.keys(next); if(keys.length>600) for(const k of keys.slice(0,keys.length-600)) delete next[k];
   aliases=next;
   if(db) await db.doc('settings/aliases').set({map:next}).catch(()=>{});
-  else try{ localStorage.setItem('kb_aliases',JSON.stringify(next)); }catch{}
+  else saveAliases();
 }
-function saveLocal(){ try{ localStorage.setItem('kb_orders',JSON.stringify(orders)); }catch{} }
+function saveLocal(){ try{ localStorage.setItem('kb_orders',JSON.stringify(orders)); }catch{} window.Cloud&&Cloud.changed('kb_orders'); }
+function saveAliases(){ try{ localStorage.setItem('kb_aliases',JSON.stringify(aliases)); }catch{} window.Cloud&&Cloud.changed('kb_aliases'); }
 function useLocal(){
   try{ orders=JSON.parse(localStorage.getItem('kb_orders')||'[]'); aliases=JSON.parse(localStorage.getItem('kb_aliases')||'{}'); }catch{ orders=[]; }
-  $('store').textContent='Sparas på den här telefonen'; $('store').className='store ok'; render();
+  render();
 }
 
 $('bkSave').onclick=()=>{
@@ -449,12 +455,37 @@ $('bkFile').onchange=async e=>{
     const ids=new Set(orders.map(o=>o.id)); let n=0;
     for(const o of d.orders) if(o&&o.id&&Array.isArray(o.items)){ const i=orders.findIndex(x=>x.id===o.id); if(i<0) orders.push(o); else orders[i]=o; n++; }
     if(d.aliases&&typeof d.aliases==='object') aliases={...d.aliases,...aliases};
-    saveLocal(); try{ localStorage.setItem('kb_aliases',JSON.stringify(aliases)); }catch{} render();
+    saveLocal(); saveAliases(); render();
     m.textContent=`Läste in ${n} ${n===1?"beställning":"beställningar"}.`; m.classList.remove('err');
   }catch{ m.textContent='Filen kunde inte läsas.'; m.classList.add('err'); }
   e.target.value='';
 };
 useLocal();
+
+// Google account: everything follows the person to every phone or computer
+const ST={off:['Sparas bara på den här telefonen',''],loading:['Sparas på den här telefonen',''],unavailable:['Sparas på den här telefonen',''],
+  syncing:['Sparar på kontot…','warn'],synced:['Allt sparat på kontot','ok'],offline:['Ingen internet – sparas på kontot sen','warn'],error:['Kunde inte nå kontot','warn']};
+function showAcct(s){
+  const [txt,cls]=ST[s.state]||ST.off, who=s.user?(s.user.name||s.user.email):'';
+  $('store').textContent=(who?who+' · ':'')+txt; $('store').className='store '+cls;
+  $('signIn').hidden=!!s.user||s.state==='unavailable'||s.state==='loading';
+  $('signOut').hidden=!s.user;
+}
+$('signIn').onclick=()=>Cloud.signIn();
+$('signOut').onclick=async()=>{
+  const b=$('signOut');
+  if(b.dataset.sure!=='1'){ b.dataset.sure='1'; b.textContent='Logga ut? Tryck igen'; setTimeout(()=>{b.dataset.sure='';b.textContent='Logga ut'},4000); return; }
+  b.disabled=true; b.textContent='Sparar…';
+  const r=await Cloud.signOut();
+  b.disabled=false; b.dataset.sure=''; b.textContent='Logga ut';
+  if(!r.ok){ $('store').textContent='Behöver internet för att logga ut, så att inget går förlorat'; $('store').className='store warn'; }
+};
+if(window.Cloud) Cloud.init({
+  lists:[{name:'kb_orders',get:()=>orders,set:l=>{orders=l;try{localStorage.setItem('kb_orders',JSON.stringify(orders))}catch{}}}],
+  docs:[{name:'kb_aliases',get:()=>aliases,set:v=>{aliases={...v};try{localStorage.setItem('kb_aliases',JSON.stringify(aliases))}catch{}},reset:()=>{aliases={};try{localStorage.removeItem('kb_aliases')}catch{}}}],
+  onRemote:()=>render(),
+  onState:showAcct
+}); else showAcct({state:'unavailable'});
 }
 </script>
 
