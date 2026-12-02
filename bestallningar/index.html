@@ -283,6 +283,23 @@ function specs(line){
   }
   return {product,line};
 }
+// several items on one line ("72 kg filé 10 kg färs 15 kg entrecote"): split at each amount
+function splitMulti(line){
+  const hits=[];
+  for(const m of line.matchAll(/(\d+(?:[.,]\d+)?)\s*([a-zåäö\u0600-\u06ff]+\.?)?/gi)){
+    const after=line.slice(m.index+m[1].length), before=line.slice(0,m.index), d=parseFloat(m[1].replace(',','.'));
+    if(/^\s*%/.test(after)) continue;
+    if(/[.,]/.test(m[1])&&SIZES.some(x=>Math.abs(x-d)<.03)&&/kyckling|hel|whole|chicken|فروج|دجاج|جاج/i.test(line)) continue;
+    if(/(f[äa]rs|mince|مفروم)\s*$/i.test(before)&&(d===10||d===18)) continue;
+    const u=m[2]&&normUnit(m[2]);
+    hits.push({start:m.index,end:m.index+(u?m[0].length:m[1].length)});
+  }
+  if(hits.length<2) return [line];
+  const lh=matchProduct(line.slice(0,hits[0].start)), out=[];
+  if(lh&&lh.score>=.85){ let st=0; hits.forEach((h,i)=>{ out.push(line.slice(st,i+1<hits.length?h.end:line.length)); st=h.end; }); }
+  else hits.forEach((h,i)=>out.push(line.slice(i?h.start:0,i+1<hits.length?hits[i+1].start:line.length)));
+  return out.map(x=>x.trim()).filter(Boolean);
+}
 const HDR=[/^\s*\[[^\]]{4,30}\]\s*([^:\n]{1,40}):\s*/,/^\s*\d{1,4}[\/.-]\d{1,2}[\/.-]\d{1,4},?\s+\d{1,2}[:.]\d{2}(?:\s*[ap]m)?\s*-\s*([^:\n]{1,40}):\s*/i];
 function localParse(txt){
   let customer='';
@@ -292,7 +309,8 @@ function localParse(txt){
   });
   const items=[], notes=[];
   for(const seg of lines.join('\n').split(/\n|;|\+|,(?!\d)|\s(?:och|samt|and|plus|و)\s/i)){
-    let line=seg.replace(/^\s*[-•*·>]+\s*/,'').trim(); if(!line) continue;
+   for(let line of splitMulti(seg.replace(/^\s*[-•*·>]+\s*/,'').trim())){
+    if(!line) continue;
     const sp=specs(line); line=sp.line;
     let qty=null, unit=null, rest=line;
     const m=line.match(/(\d+(?:[.,]\d+)?)\s*([a-zåäö؀-ۿ]+\.?)?/i);
@@ -317,6 +335,7 @@ function localParse(txt){
     if(!product) continue;
     if(!hit) product=product[0].toUpperCase()+product.slice(1);
     items.push({product,qty,unit:unit||(hit&&hit.u)||CAT_UNIT[catOf(product)],raw:rest});
+   }
   }
   return {customer,items,note:notes.join(' ')};
 }
