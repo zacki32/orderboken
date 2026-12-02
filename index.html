@@ -222,6 +222,7 @@ li:last-child{border-bottom:0}
 .pswrap{position:sticky;top:0;z-index:1;background:var(--paper);padding:10px 0 6px}
 .psearch{width:100%;min-height:52px;font-size:19px}
 .pother{font:700 15px Archivo,"Noto Sans Arabic";color:var(--mute);margin:16px 4px 2px}
+.kgpick{font:800 26px Archivo,"Noto Sans Arabic",sans-serif;min-height:70px;justify-content:center}
 .prow.newp{color:var(--mute);font-weight:600;border-bottom:0}
 .qtybox{text-align:center;padding:8px 0 4px}
 .qtybox .pname{font:800 24px/1.2 Archivo,"Noto Sans Arabic",sans-serif;margin:8px 0 4px}
@@ -509,6 +510,16 @@ Object.assign(T.en,{"permTitle": "Camera and microphone", "permCam": "Camera", "
 Object.assign(T.pl,{"permTitle": "Kamera i mikrofon", "permCam": "Kamera", "permMic": "Mikrofon", "permGranted": "✓ dozwolone", "permPrompt": "pyta za każdym razem", "permDenied": "✕ zablokowane", "permAndroid": "Android: gdy telefon zapyta, wybierz „Zezwalaj podczas korzystania z aplikacji” – nie „Tylko tym razem”. Jeśli już wybrałeś źle: przytrzymaj ikonę aplikacji → Informacje o aplikacji → Uprawnienia → Aparat i Mikrofon → Zezwól. (Albo w Chrome: ⋮ → Ustawienia → Ustawienia witryn → Aparat / Mikrofon → zacki32.github.io → Zezwól.)", "permIOS": "iPhone: otwórz Ustawienia → Aplikacje → Safari → Aparat → Zezwalaj, oraz Mikrofon → Zezwalaj. Wtedy pyta dużo rzadziej. (Aplikacje z ekranu głównego mogą czasem znów zapytać – decyduje o tym Apple, nie aplikacja.)"});
 Object.assign(T.da,{"permTitle": "Kamera og mikrofon", "permCam": "Kamera", "permMic": "Mikrofon", "permGranted": "✓ tilladt", "permPrompt": "spørger hver gang", "permDenied": "✕ blokeret", "permAndroid": "Android: når telefonen spørger, vælg ”Tillad, mens appen bruges” – ikke ”Kun denne gang”. Har du allerede valgt forkert: hold fingeren på appens ikon → Appinfo → Tilladelser → Kamera og Mikrofon → Tillad. (Eller i Chrome: ⋮ → Indstillinger → Webstedsindstillinger → Kamera / Mikrofon → zacki32.github.io → Tillad.)", "permIOS": "iPhone: åbn Indstillinger → Apps → Safari → Kamera → vælg Tillad, og Mikrofon → Tillad. Så spørger den meget sjældnere. (Apps fra hjemmeskærmen kan stadig spørge igen engang imellem – det bestemmer Apple, ikke appen.)"});
 Object.assign(T.ar,{"permTitle": "الكاميرا والميكروفون", "permCam": "الكاميرا", "permMic": "الميكروفون", "permGranted": "✓ مسموح", "permPrompt": "يسأل في كل مرة", "permDenied": "✕ محظور", "permAndroid": "أندرويد: عندما يسأل الهاتف اختر ”السماح أثناء استخدام التطبيق“ وليس ”هذه المرة فقط“. إذا اخترت خطأً: اضغط مطولاً على أيقونة التطبيق ← معلومات التطبيق ← الأذونات ← الكاميرا والميكروفون ← السماح. (أو في Chrome: ⋮ ← الإعدادات ← إعدادات المواقع ← الكاميرا / الميكروفون ← zacki32.github.io ← السماح.)", "permIOS": "آيفون: افتح الإعدادات ← التطبيقات ← Safari ← الكاميرا ← السماح، والميكروفون ← السماح. عندها يسأل أقل بكثير. (تطبيقات الشاشة الرئيسية قد تسأل مرة أخرى أحياناً – هذا قرار Apple وليس التطبيق.)"});
+Object.assign(T.sv,{"mergedKg": "✓ Låda {n}: {kg} (vikten från den andra streckkoden på samma låda)", "sameBox": "Samma låda – den här streckkoden är redan räknad."});
+Object.assign(T.en,{"mergedKg": "✓ Box {n}: {kg} (weight from the other barcode on the same box)", "sameBox": "Same box – this barcode is already counted."});
+Object.assign(T.pl,{"mergedKg": "✓ Karton {n}: {kg} (waga z drugiego kodu na tym samym kartonie)", "sameBox": "Ten sam karton – ten kod jest już policzony."});
+Object.assign(T.da,{"mergedKg": "✓ Kasse {n}: {kg} (vægten fra den anden stregkode på samme kasse)", "sameBox": "Samme kasse – denne stregkode er allerede talt."});
+Object.assign(T.ar,{"mergedKg": "✓ كرتونة {n}: {kg} (الوزن من الباركود الآخر على نفس الكرتونة)", "sameBox": "نفس الكرتونة – هذا الباركود محسوب من قبل."});
+Object.assign(T.sv,{"whichNet": "Vilken är nettovikten?", "whichNetHint": "Etiketten har flera lika stora tal. Tryck på nettovikten – oftast den översta och lite mindre än bruttovikten.", "typeKg": "✍️ Skriv vikten själv"});
+Object.assign(T.en,{"whichNet": "Which is the net weight?", "whichNetHint": "The label has several numbers of the same size. Tap the net weight – usually the top one, a little less than the gross weight.", "typeKg": "✍️ Type the weight"});
+Object.assign(T.pl,{"whichNet": "Która to waga netto?", "whichNetHint": "Etykieta ma kilka liczb tej samej wielkości. Dotknij wagi netto – zwykle górnej, trochę mniejszej niż brutto.", "typeKg": "✍️ Wpisz wagę"});
+Object.assign(T.da,{"whichNet": "Hvilken er nettovægten?", "whichNetHint": "Etiketten har flere lige store tal. Tryk på nettovægten – oftest den øverste og lidt mindre end bruttovægten.", "typeKg": "✍️ Skriv vægten selv"});
+Object.assign(T.ar,{"whichNet": "أيّها الوزن الصافي؟", "whichNetHint": "على الملصق عدة أرقام بنفس الحجم. اضغط على الوزن الصافي – غالباً الأعلى وأقل قليلاً من الوزن القائم.", "typeKg": "✍️ اكتب الوزن بنفسك"});
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){if(!ls._warned){ls._warned=true;setTimeout(()=>{try{alert(T[lang]?T[lang].storeFull:T.sv.storeFull)}catch(_){}},0)}}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let lang=ls.get("ob_lang","sv");if(!["sv","en","pl","da","ar"].includes(lang))lang="sv";
 const LOC=()=>({sv:"sv-SE",en:"en-GB",pl:"pl-PL",da:"da-DK",ar:"ar"})[lang];
@@ -521,7 +532,7 @@ const t=k=>T[lang][k]??T.sv[k];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>(Math.round(n*100)/100).toLocaleString(LOC());
-const APP_VERSION="30 · läser bara siffran";
+const APP_VERSION="32 · nettovikt + snabbare";
 const UNITS=["kg","kartong","st","låda","liter","paket"];
 
 const CATS=[["kyckling","🐔","catKyckling"],["kott","🐄","catKott"],["lamm","🐑","catLamm"],["ovrigt","🍟","catOvrigt"]];
@@ -1025,7 +1036,7 @@ let gtinMap=(()=>{try{return JSON.parse(ls.get("ob_gtin",""))||{}}catch(e){retur
 const saveScan=()=>ls.set("ob_scan",JSON.stringify(scanS)),saveGtin=()=>ls.set("ob_gtin",JSON.stringify(gtinMap));
 const fmtKg=v=>(Math.round(v*1000)/1000).toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:3})+" kg";
 const boxWord=n=>n===1?t("box1"):t("boxes");
-let cam=null,detector=null,zx=null,scanLoop=null,seen={},audioCtx=null,lastMsgAt=0;
+let zxw=null,zxBusy=false,zxOff=false,cam=null,detector=null,zx=null,scanLoop=null,seen={},audioCtx=null,lastMsgAt=0;
 function beep(ok){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();
   o.frequency.value=ok?1500:420;g.gain.value=.18;o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+(ok?.09:.25))}catch(e){}
   try{navigator.vibrate&&navigator.vibrate(ok?70:[60,60,60])}catch(e){}}
@@ -1052,6 +1063,16 @@ function onCode(raw){
   if(!g.gtin&&g.kg==null){beep(false);flash(false);smsg(g.sscc?t("palletLabel"):t("notBox"),"warn");return}   // pallet label or some other code: not a box
   const uniq=g.sscc||(g.gtin&&g.serial?g.gtin+"|"+g.serial:null);
   if(uniq&&scanS.boxes.some(x=>x.uniq===uniq)){beep(false);flash(false);smsg(t("already"),"warn");return}
+  // a label often has 2–3 barcodes (product, weight, batch/date): a code seen within 4 s that belongs to the same box
+  // only tops that box up (e.g. with its weight) instead of counting a new box
+  const prev=scanS.boxes[scanS.boxes.length-1];
+  if(prev&&!prev.manual&&!prev.ocr&&now-(prev.t||0)<4000&&prev.code!==raw){
+    const same=(!g.gtin||!prev.gtin||g.gtin===prev.gtin)&&(prev.kg==null||g.kg==null||Math.abs(prev.kg-g.kg)<.001)&&!(uniq&&prev.uniq&&uniq!==prev.uniq);
+    if(same&&((prev.kg==null&&g.kg!=null)||(!prev.gtin&&g.gtin)||(!prev.uniq&&uniq))){
+      if(prev.kg==null&&g.kg!=null)prev.kg=g.kg;if(!prev.gtin&&g.gtin)prev.gtin=g.gtin;if(!prev.uniq&&uniq)prev.uniq=uniq;prev.t=now;saveScan();renderScanHead();
+      beep(true);flash(true);smsg(prev.kg!=null?t("mergedKg").replace("{n}",scanS.boxes.length).replace("{kg}",fmtKg(prev.kg)):t("sameBox"),"ok");return}
+    if(same&&g.kg==null&&prev.kg!=null){prev.t=now;smsg(t("sameBox"));return}
+  }
   scanS.boxes.push({id:"b"+now+"_"+scanS.boxes.length,code:raw,gtin:g.gtin||null,kg:g.kg??null,uniq,t:now});saveScan();
   const n=scanS.boxes.length;beep(true);flash(true);
   smsg(g.kg!=null?t("scanned").replace("{n}",n).replace("{kg}",fmtKg(g.kg)):t("scannedNoKg").replace("{n}",n),"ok");renderScanHead();
@@ -1074,18 +1095,30 @@ async function startCam(){
     const h=new Map();h.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.CODE_128,ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,ZXing.BarcodeFormat.QR_CODE,ZXing.BarcodeFormat.DATA_MATRIX,ZXing.BarcodeFormat.ITF]);
     h.set(ZXing.DecodeHintType.TRY_HARDER,true);h.set(ZXing.DecodeHintType.ASSUME_GS1,true);
     const r=new ZXing.MultiFormatReader();r.setHints(h);const c=document.createElement("canvas");zx={r,c,x:c.getContext("2d",{willReadFrequently:true})}}catch(e){smsg(t("camDenied"),"warn");return}}
+  // ZXing runs in a background worker (scanworker.js) so the screen and buttons stay smooth
+  if(!detector&&!zxw){try{zxw=new Worker("scanworker.js");zxw.onmessage=e=>{const d=e.data;if(d.ready){zxOff=d.offscreen;return}zxBusy=false;if(d.text)onCode(d.text)};zxw.onerror=()=>{zxw=null}}catch(e){zxw=null}}
   const tick=async()=>{
     if(!cam)return;
     try{
-      if(v.readyState>=2){
+      if(v.readyState>=2&&!ocrBusy&&!document.hidden){
         if(detector){const codes=await detector.detect(v);for(const c of codes)if(c.rawValue)onCode(c.rawValue)}
+        else if(zxw){if(!zxBusy){const vw=v.videoWidth,vh=v.videoHeight;zx.f=(zx.f||0)+1;
+          // every other picture: the whole view, or the middle enlarged (small barcodes); every 4th tries harder
+          const mid=zx.f%2===0,sx=mid?vw*.25:0,sy=mid?vh*.25:0,sw=mid?vw*.5:vw,sh=mid?vh*.5:vh,sc=Math.min(1,(mid?1600:960)/sw),tw=Math.max(1,sw*sc|0),th=Math.max(1,sh*sc|0),hardTry=zx.f%4===0;
+          zxBusy=true;
+          // hand the camera picture over as it is (cheap) and let the worker crop and shrink it
+          if(zxOff&&window.VideoFrame){const fr=new VideoFrame(v);zxw.postMessage({id:zx.f,frame:fr,crop:[sx,sy,sw,sh,tw,th],tryHard:hardTry},[fr])}
+          else if(zxOff&&window.createImageBitmap){const bmp=await createImageBitmap(v);zxw.postMessage({id:zx.f,bmp,crop:[sx,sy,sw,sh,tw,th],tryHard:hardTry},[bmp])}
+          else{zx.c.width=tw;zx.c.height=th;zx.x.drawImage(v,sx,sy,sw,sh,0,0,tw,th);const d=zx.x.getImageData(0,0,tw,th).data,g=new Uint8ClampedArray(tw*th);
+            for(let i=0,j=0;i<d.length;i+=4,j++)g[j]=(d[i]*77+d[i+1]*150+d[i+2]*29)>>8;zxw.postMessage({id:zx.f,gray:g,w:tw,h:th,tryHard:hardTry},[g.buffer])}
+          setTimeout(()=>{zxBusy=false},1500)}}                          // never stay stuck if the worker does not answer
         else{const vw=v.videoWidth,vh=v.videoHeight;zx.f=(zx.f||0)+1;
           if(zx.f%2){const sc=Math.min(1,1280/vw);zx.c.width=vw*sc|0;zx.c.height=vh*sc|0;zx.x.drawImage(v,0,0,zx.c.width,zx.c.height)}
           else{const sw=vw*.5,sh=vh*.5,sc=Math.min(2,1280/sw);zx.c.width=sw*sc|0;zx.c.height=sh*sc|0;zx.x.drawImage(v,vw*.25,vh*.25,sw,sh,0,0,zx.c.width,zx.c.height)}
           try{const bmp=new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(zx.c)));onCode(zx.r.decodeWithState(bmp).getText())}catch(e){}finally{try{zx.r.reset()}catch(e){}}}
       }
     }catch(e){}
-    scanLoop=setTimeout(tick,detector?120:60);
+    scanLoop=setTimeout(tick,detector?180:150);
   };
   tick();
 }
@@ -1122,6 +1155,7 @@ function pickWeight(data,canvasH){
   let words=(data.words||[]).map(w=>({t:String(w.text).trim(),h:w.bbox?w.bbox.y1-w.bbox.y0:0,c:w.confidence==null?90:w.confidence,b:w.bbox?{...w.bbox}:null})).filter(w=>w.t);
   if(!words.length)words=String(data.text||"").split(/\s+/).filter(Boolean).map(t=>({t,h:10,c:90}));
   // glue split decimals back together: "7" ",24" / "7," "24"
+  words=glueNums(words);
   const tk=[];for(const w of words){const p=tk[tk.length-1];
     const join=()=>{p.t+=w.t;if(p.b&&w.b){p.b.x1=Math.max(p.b.x1,w.b.x1);p.b.y0=Math.min(p.b.y0,w.b.y0);p.b.y1=Math.max(p.b.y1,w.b.y1)}};
     if(p&&/^\d+$/.test(p.t)&&/^[.,]\d{1,3}$/.test(w.t)){join();continue}
@@ -1138,13 +1172,50 @@ function pickWeight(data,canvasH){
     if(!(v>0)||v>2000)continue;
     if(!unit&&!dec&&v>=1990&&v<=2099)continue;            // a year on a date, not a weight
     if(tk[i].c<25)continue;                                 // pure noise
-    const score=(tk[i].h/H)*(unit?1.6:1)*(Math.max(30,tk[i].c)/100);
+    const score=(tk[i].h/H)*(unit?1.6:1)*(dec?1.25:1)*(Math.max(30,tk[i].c)/100);
     cands.push({kg:unit==="lb"?Math.round(v*0.45359237*1000)/1000:v,sure:!!unit&&tk[i].c>=70,lb:unit==="lb",unit,raw:v,score,h:tk[i].h,c:tk[i].c,rel:tk[i].h/H,b:tk[i].b});
   }
   if(!cands.length)return null;cands.sort((a,b)=>b.score-a.score);
-  const best=cands[0];
+  const best=cands[0];best.all=cands;
   if(!best.sure&&cands.length===1&&best.c>=75&&best.rel>=.12)best.sure=true;   // one big, clear number on the label
   return best;
+}
+// labels with words: take the number on the "Nettovikt / Netto / Net weight / Nettogewicht / Waga netto" line
+const nrmW=x=>String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const isBrutto=t=>/bru|rutt|uttov|sru|gross|tara|tare/.test(nrmW(t));
+const isNetto=t=>{const x=nrmW(t);return !isBrutto(t)&&(/n[e3]tt|m[e3]tt|n[e3][lf]t|[ae][lft]tov|etto|eltov|eftov|ttovi|tovik|nettogew|^net$|netw|net\b/.test(x))};
+// numbers split by the reader ("14" "740", "14," "740") are joined back when they sit close together on one line
+function glueNums(ws){const out=[];for(const w of ws){const p=out[out.length-1];
+  if(p&&p.b&&w.b&&/^\d{1,4}[.,]?$/.test(p.t)&&/^[.,]?\d{2,3}(k\S*)?$/i.test(w.t)){const h=Math.max(1,p.b.y1-p.b.y0),gap=w.b.x0-p.b.x1,dy=Math.abs((p.b.y0+p.b.y1)/2-(w.b.y0+w.b.y1)/2);
+    if(gap<h*.7&&dy<h*.5){p.t=p.t.replace(/[.,]$/,"")+","+w.t.replace(/^[.,]/,"");p.b={...p.b,x1:w.b.x1,y0:Math.min(p.b.y0,w.b.y0),y1:Math.max(p.b.y1,w.b.y1)};continue}}
+  out.push({...w,b:w.b?{...w.b}:w.b})}return out}
+const rowOf=(ws,k,f=.7)=>{const cy=(k.b.y0+k.b.y1)/2,kh=Math.max(1,k.b.y1-k.b.y0);return ws.filter(w=>w!==k&&Math.abs((w.b.y0+w.b.y1)/2-cy)<kh*f)};
+function nettoPick(data){
+  const ws=(data.words||[]).filter(w=>w.bbox&&String(w.text).trim()).map(w=>({t:String(w.text).trim(),b:w.bbox,c:w.confidence}));
+  for(const k of ws.filter(w=>isNetto(w.t))){
+    const row=rowOf(ws,k).filter(w=>w.b.x0>=k.b.x0).sort((a,b)=>a.b.x0-b.b.x0),toks=glueNums(row);
+    const nums=toks.map(w=>({w,m:w.t.replace(/[^\d.,]/g,"").match(/^\d{1,4}(?:[.,]\d{1,3})?$/)})).filter(x=>x.m);
+    if(!nums.length)continue;
+    const pk=nums.find(x=>/[.,]/.test(x.m[0]))||nums[0],v=Number(pk.m[0].replace(",","."));if(!(v>0&&v<=2000))continue;
+    const lb=[k,...row].some(w=>/\blbs?\b/i.test(w.t));
+    return{kg:lb?Math.round(v*0.45359237*1000)/1000:v,sure:true,unit:lb?"lb":"kg",lb,raw:v,score:2,h:pk.w.b.y1-pk.w.b.y0,c:pk.w.c,b:pk.w.b,netto:true};
+  }
+  return null;
+}
+// without a "netto" line: leave out the rows that are clearly not the net weight (gross, pieces, dates …)
+function dropOtherRows(data){
+  const ws=(data.words||[]).filter(w=>w.bbox&&String(w.text).trim()).map(w=>({...w,t:String(w.text).trim(),b:w.bbox}));
+  const bad=new Set();for(const k of ws.filter(w=>isBrutto(w.t)||/styck|stk|pcs|antal|szt|datum|date|bast|best|pack|batch|lot|art/.test(nrmW(w.t))))for(const w of [k,...rowOf(ws,k)])bad.add(w);
+  return{...data,words:(data.words||[]).filter(w=>!ws.some(x=>bad.has(x)&&x.bbox===w.bbox))};
+}
+// a small list: "Which is the net weight?" with the numbers found on the label as big buttons
+function chooseKg(vals){
+  const sh=$("#sheet");sh.style.zIndex=40;sh.hidden=false;qtyCommit=null;$("#sheetTitle").textContent=t("whichNet");$("#sheetMsg").textContent="";
+  $("#sheetBody").innerHTML=`<p class="hint">${t("whichNetHint")}</p>${vals.map(v=>`<button class="prow kgpick" data-kv="${v}"><span>${fmtKg(v)}</span></button>`).join("")}<button class="prow newp" id="kgOwn">${t("typeKg")}</button>`;
+  const done=kg=>{sh.hidden=true;sh.style.zIndex="";$("#sheetClose").onclick=closeSheet;if(kg>0){addKgBox(kg,"o");smsg(t("ocrAdded").replace("{n}",scanS.boxes.length).replace("{kg}",fmtKg(kg)),"ok")}};
+  $("#sheetBody").querySelectorAll("[data-kv]").forEach(b=>b.onclick=()=>done(Number(b.dataset.kv)));
+  $("#kgOwn").onclick=()=>{const v=askKg(t("manualQ"));if(v)done(v)};
+  $("#sheetClose").onclick=()=>done(0);
 }
 function addKgBox(kg,how){scanS.boxes.push({id:how+Date.now()+"_"+scanS.boxes.length,code:"",gtin:null,kg,manual:how!=="o",ocr:how==="o",t:Date.now()});saveScan();renderScanHead();beep(true);flash(true)}
 async function readWeight(){
@@ -1160,7 +1231,21 @@ async function readWeight(){
     const read=async(region,width,st,psm)=>{const c=frameCrop(region,Math.max(60,Math.min(4000,width)),st);if(!c)return null;if(!peek)peek=c;
       if(psm)await w.setParameters({tessedit_pageseg_mode:psm});const pk=pickWeight((await w.recognize(c)).data,c.height);
       if(psm)await w.setParameters({tessedit_pageseg_mode:"11"});if(pk){pk.cw=c.width;pk.ch=c.height;pk.reg=region}return pk};
-    let first=await read(A,1000,false);
+    let first=null;
+    {const c=frameCrop(A,1400,false);if(c){if(!peek)peek=c;let loose=null;
+      for(const psm of ["6","11"]){await w.setParameters({tessedit_char_whitelist:"",tessedit_pageseg_mode:psm});
+        const d=(await w.recognize(c)).data;if(psm==="11")loose=d;first=nettoPick(d);if(first)break}
+      await w.setParameters({tessedit_char_whitelist:"0123456789.,kgKGlbsLBS+-°C ",tessedit_pageseg_mode:"11"});
+      if(!first&&loose)first=pickWeight(dropOtherRows(loose),c.height);
+      if(first){first.cw=c.width;first.ch=c.height;first.reg=A}}}
+    if(first&&!first.netto&&first.all){
+      const alts=[];for(const x of first.all)if(x.score>=first.score*.75&&!alts.some(a=>Math.abs(a.kg-x.kg)<.001))alts.push(x);
+      const unitWins=first.unit&&!alts.slice(1).some(a=>a.unit);
+      if(alts.length>=2&&!unitWins){
+        if(peek){const s2=Math.min(1,600/peek.width),q=document.createElement("canvas");q.width=peek.width*s2|0;q.height=peek.height*s2|0;q.getContext("2d").drawImage(peek,0,0,q.width,q.height);const im=$("#sPeek");im.src=q.toDataURL("image/jpeg",.7);im.hidden=false}
+        alts.sort((a,b)=>(a.b?a.b.y0:0)-(b.b?b.b.y0:0));smsg("");chooseKg(alts.map(a=>a.kg));return}
+    }
+    if(!first)first=await read(A,1000,false);
     if(!first)first=await read(A,2600,false);                         // small print: look closer
     if(!first)first=await read(A,2600,true);                          // extra contrast only when nothing was found
     if(first){
@@ -1178,7 +1263,9 @@ async function readWeight(){
     if(peek){const s2=Math.min(1,600/peek.width),q=document.createElement("canvas");q.width=peek.width*s2|0;q.height=peek.height*s2|0;q.getContext("2d").drawImage(peek,0,0,q.width,q.height);
       const im=$("#sPeek");im.src=q.toDataURL("image/jpeg",.7);im.hidden=false}
     if(!picks.length){beep(false);smsg(t("ocrNone"),"warn");return}
-    const votes=new Map();picks.forEach((x,i)=>{const k=Math.round(x.kg*1000);const e=votes.get(k)||{n:0,score:0,sure:false,kg:x.kg};e.n+=i===0&&picks.length>1?.9:1;e.score+=x.score;e.sure=e.sure||(x.sure&&i>0)||(x.sure&&picks.length===1);votes.set(k,e)});
+    // a first read that only caught the whole number ("14") agrees with a closer read that also has the decimals ("14,74")
+    if(picks.length>1&&Number.isInteger(picks[0].kg)){const fine=picks.slice(1).find(x=>!Number.isInteger(x.kg)&&Math.floor(x.kg)===picks[0].kg);if(fine)picks[0]={...picks[0],kg:fine.kg}}
+    const votes=new Map();picks.forEach((x,i)=>{const k=Math.round(x.kg*1000);const e=votes.get(k)||{n:0,score:0,sure:false,kg:x.kg};e.n+=i===0&&picks.length>1?(x.netto?1.2:.9):1;e.score+=x.score;e.sure=e.sure||(x.sure&&i>0)||(x.sure&&picks.length===1);votes.set(k,e)});
     const best=[...votes.values()].sort((a,b)=>b.n-a.n||b.score-a.score)[0];
     let kg=Math.round(best.kg*1000)/1000;
     if(!(votes.size===1&&(best.n>=2||best.sure))){                 // reads disagree or too unsure: ask, with the number filled in
