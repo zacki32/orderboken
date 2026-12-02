@@ -158,6 +158,9 @@ li:last-child{border-bottom:0}
 .sflash{position:absolute;inset:0;background:#2f6b3a;opacity:0;pointer-events:none;transition:opacity .35s}
 .sflash.on{opacity:.55;transition:none}
 .sflash.warn{background:#b45309}
+.szoom{display:flex;align-items:center;gap:12px;padding:10px 16px 0;font-size:24px}
+.szoom[hidden]{display:none}
+.szoom input{flex:1;height:40px;accent-color:#7fcf8c}
 .smsg{min-height:56px;padding:10px 16px;font-size:20px;font-weight:700;line-height:1.3}
 .smsg.ok{color:#a8e6b4}.smsg.warn{color:#fbbf72}
 .sbtns{display:flex;gap:8px;padding:0 16px 10px;flex-wrap:wrap}
@@ -167,7 +170,11 @@ li:last-child{border-bottom:0}
 .sbtns .srep{background:#1f4d2a;border-color:#2f6b3a;flex:1 1 100%;min-height:60px;font-size:20px;font-weight:800}
 .sbtns button:disabled{opacity:.5}
 .slast{padding:0 16px calc(16px + env(safe-area-inset-bottom));font-size:16px;color:#ccc}
-.slast div{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #333}
+.slast .sbox{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #333}
+.slast .sbox span{flex:1;font-size:17px}
+.slast .sbox small{color:#999}
+.skgb{background:#1f1f1f;color:#fff;border-color:#444;font-weight:800;min-height:46px;font-size:17px}
+.sxb{background:#3a1e22;color:#ffb4b4;border-color:#5a2a30;min-width:50px;min-height:46px;font-size:18px}
 #scanSum{background:var(--bg);color:var(--ink);min-height:100%;padding:16px max(5vw,16px) calc(24px + env(safe-area-inset-bottom))}
 .sumbig{font:800 34px/1.1 Archivo,"Noto Sans Arabic",sans-serif;margin:4px 0 2px}
 .sumgrp{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:12px}
@@ -179,6 +186,11 @@ li:last-child{border-bottom:0}
 .sumstate.warn{color:var(--red)}.sumstate.ok{color:var(--ok)}
 .boxrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:17px}
 .boxrow span{flex:1}
+.scannote{margin:12px 0 0;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--ok) 14%,var(--paper));font-weight:700;font-size:16px}
+.scandet{margin:6px 0 4px}
+.scandet summary{cursor:pointer;font-weight:700;color:var(--ok);min-height:40px;display:flex;align-items:center}
+.scandet div{display:flex;justify-content:space-between;gap:8px;font-size:15px;padding:3px 0;border-bottom:1px dashed var(--line)}
+.scandet small{color:var(--mute)}
 .editbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:10px 12px;border-radius:12px;background:#fff3cd;color:#5a4300;font-weight:700;font-size:17px}
 .editbar .small{flex:none;white-space:nowrap;width:auto}
 .qn small{font:600 13px Inter,"Noto Sans Arabic"}
@@ -319,6 +331,7 @@ li{font-size:19px;padding:9px 0}
   <div id="scanLive">
     <div class="shead"><div><span class="scount" id="sCount">0</span> <span id="sCountL"></span></div><div class="skg" id="sKg">0 kg</div><button class="sx" id="sClose">✕</button></div>
     <div class="svid"><video id="sVideo" playsinline muted autoplay></video><div class="saim"></div><div class="sflash" id="sFlash"></div></div>
+    <div class="szoom" id="sZoomBox" hidden><span aria-hidden="true">🔍</span><input type="range" id="sZoom" aria-label="Zoom"></div>
     <div class="smsg" id="sMsg" role="status"></div>
     <div class="sbtns"><button class="sread" id="sRead"></button><button class="srep" id="sRepeat" hidden></button><button id="sManual"></button><button id="sUndo" hidden></button><button id="sTorch" hidden></button><button class="pri" id="sDone"></button></div>
     <div class="slast" id="sLast"></div>
@@ -472,6 +485,16 @@ Object.assign(T.en,{"readKg": "🔢 Read weight", "readingKg": "Reading the weig
 Object.assign(T.pl,{"readKg": "🔢 Odczytaj wagę", "readingKg": "Odczytuję wagę…", "ocrAdded": "✓ Karton {n}: {kg} (odczytano z etykiety)", "ocrAsk": "Odczytano {kg}. Czy waga się zgadza? Popraw w razie potrzeby:", "ocrNone": "Nie znaleziono wagi. Przybliż kamerę do liczby i spróbuj ponownie – albo naciśnij + Karton bez kodu.", "repeatBox": "+1 karton po {kg}", "undoLast": "↩ Cofnij ostatni", "undone": "Usunięto ostatni karton.", "ocrLoad": "Uruchamiam odczyt tekstu pierwszy raz… (kilka sekund)", "ocrFail": "Nie udało się uruchomić odczytu tekstu. Wpisz wagę przez + Karton bez kodu."});
 Object.assign(T.da,{"readKg": "🔢 Læs vægt", "readingKg": "Læser vægten…", "ocrAdded": "✓ Kasse {n}: {kg} (læst fra etiketten)", "ocrAsk": "Læste {kg}. Passer vægten? Ret den om nødvendigt:", "ocrNone": "Fandt ingen vægt. Hold kameraet tættere på tallet og prøv igen – eller tryk + Kasse uden kode.", "repeatBox": "+1 kasse à {kg}", "undoLast": "↩ Fortryd seneste", "undone": "Seneste kasse fjernet.", "ocrLoad": "Starter tekstlæsning første gang… (nogle sekunder)", "ocrFail": "Tekstlæsningen kunne ikke starte. Skriv vægten med + Kasse uden kode."});
 Object.assign(T.ar,{"readKg": "🔢 اقرأ الوزن", "readingKg": "جارٍ قراءة الوزن…", "ocrAdded": "✓ كرتونة {n}: {kg} (مقروء من الملصق)", "ocrAsk": "قرأت {kg}. هل الوزن صحيح؟ عدّله إن لزم:", "ocrNone": "لم أجد وزناً. قرّب الكاميرا من الرقم وحاول مجدداً – أو اضغط + كرتونة بدون رمز.", "repeatBox": "+1 كرتونة بوزن {kg}", "undoLast": "↩ تراجع عن الأخيرة", "undone": "حُذفت الكرتونة الأخيرة.", "ocrLoad": "تشغيل قراءة النص لأول مرة… (بضع ثوانٍ)", "ocrFail": "تعذّر تشغيل قراءة النص. اكتب الوزن عبر + كرتونة بدون رمز."});
+Object.assign(T.sv,{"scanSaved": "📦 Skannat: {n} lådor · {kg}", "scanNote": "📦 Skannad pall i den här inleveransen: {n} lådor · {kg}", "readTag": "läst", "codeTag": "streckkod"});
+Object.assign(T.en,{"scanSaved": "📦 Scanned: {n} boxes · {kg}", "scanNote": "📦 Scanned pallet in this delivery: {n} boxes · {kg}", "readTag": "read", "codeTag": "barcode"});
+Object.assign(T.pl,{"scanSaved": "📦 Zeskanowano: {n} kartonów · {kg}", "scanNote": "📦 Zeskanowana paleta w tej dostawie: {n} kartonów · {kg}", "readTag": "odczytano", "codeTag": "kod kreskowy"});
+Object.assign(T.da,{"scanSaved": "📦 Scannet: {n} kasser · {kg}", "scanNote": "📦 Scannet palle i denne indlevering: {n} kasser · {kg}", "readTag": "læst", "codeTag": "stregkode"});
+Object.assign(T.ar,{"scanSaved": "📦 تم المسح: {n} كراتين · {kg}", "scanNote": "📦 منصّة ممسوحة في هذه الشحنة: {n} كراتين · {kg}", "readTag": "مقروء", "codeTag": "باركود"});
+T.sv.boxRemoved="Låda {n} borttagen.";
+T.en.boxRemoved="Box {n} removed.";
+T.pl.boxRemoved="Usunięto karton {n}.";
+T.da.boxRemoved="Kasse {n} fjernet.";
+T.ar.boxRemoved="حُذفت الكرتونة {n}.";
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){if(!ls._warned){ls._warned=true;setTimeout(()=>{try{alert(T[lang]?T[lang].storeFull:T.sv.storeFull)}catch(_){}},0)}}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let lang=ls.get("ob_lang","sv");if(!["sv","en","pl","da","ar"].includes(lang))lang="sv";
 const LOC=()=>({sv:"sv-SE",en:"en-GB",pl:"pl-PL",da:"da-DK",ar:"ar"})[lang];
@@ -479,7 +502,7 @@ const t=k=>T[lang][k]??T.sv[k];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>(Math.round(n*100)/100).toLocaleString(LOC());
-const APP_VERSION="23 · läs vikt";
+const APP_VERSION="25 · skanning sparas";
 const UNITS=["kg","kartong","st","låda","liter","paket"];
 
 const CATS=[["kyckling","🐔","catKyckling"],["kott","🐄","catKott"],["lamm","🐑","catLamm"],["ovrigt","🍟","catOvrigt"]];
@@ -847,6 +870,9 @@ function renderPick(){
   $("#cart").querySelectorAll("[data-inc]").forEach(b=>b.onclick=()=>set(b.dataset.inc,c.items.find(i=>i.product===b.dataset.inc).qty+1));
   $("#cart").querySelectorAll("[data-dec]").forEach(b=>b.onclick=()=>set(b.dataset.dec,c.items.find(i=>i.product===b.dataset.dec).qty-1));
   $("#cart").querySelectorAll("[data-crm]").forEach(b=>b.onclick=()=>set(b.dataset.crm,0));
+  const sc=isIn&&c.scans&&c.scans.length?c.scans:null;
+  if(sc){const nb=sc.reduce((a,x)=>a+x.boxes.length,0),kg=sc.reduce((a,x)=>a+x.boxes.reduce((q,y)=>q+(y.kg||0),0),0);
+    $("#cart").insertAdjacentHTML("afterbegin",`<p class="scannote">${esc(t("scanNote").replace("{n}",nb).replace("{kg}",fmtKg(kg)))}</p>`)}
   const scb=$("#scanBtn");scb.hidden=!isIn;scb.textContent=scanS.boxes.length?t("scanCont").replace("{n}",scanS.boxes.length):t("scanBtn");
   const sb=$("#cartSave");sb.textContent=c.editId?t("saveEdit"):isIn?t("saveIn"):t("saveNext");sb.disabled=!c.items.length;
 }
@@ -859,7 +885,7 @@ function renameProduct(old,nn){
 function editSaved(rec,isIn){
   const c=carts[isIn?"in":"order"];
   if(c.items.length&&c.editId!==rec.id&&!confirm(t("replaceCart")))return;
-  carts[isIn?"in":"order"]={who:isIn?rec.supplier:rec.customer,editId:rec.id,
+  carts[isIn?"in":"order"]={who:isIn?rec.supplier:rec.customer,editId:rec.id,...(rec.scans?{scans:rec.scans}:{}),
     items:rec.items.map(it=>({product:it.product,product_ar:it.product_ar||"",qty:Number(it.qty)||0,unit:it.unit||"kartong",...(it.perCarton?{perCarton:it.perCarton}:{})}))};
   saveCarts();renderPick();$("#status").textContent="";window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -934,7 +960,8 @@ $("#cartSave").onclick=()=>{
   if(!who){st.textContent=t("needName");$("#who").focus();return}
   const now=Date.now(),items=c.items.map(i=>{const u=i.unit||"kartong";return{product:i.product,product_ar:i.product_ar||"",qty:i.qty,unit:u,...(u==="kartong"?{cartons:i.qty}:{}),...(i.perCarton?{perCarton:i.perCarton}:{})}});
   const old=c.editId?(isIn?received:orders).find(x=>x.id===c.editId):null;
-  if(isIn)putIn(old?{...old,supplier:who,items}:{id:"i"+now,supplier:who,items,note:"",raw:"",created:now});
+  const scans=isIn&&c.scans&&c.scans.length?{scans:c.scans}:{};
+  if(isIn)putIn(old?{...old,supplier:who,items,...scans}:{id:"i"+now,supplier:who,items,note:"",raw:"",created:now,...scans});
   else put(old?{...old,customer:who,items}:{id:"o"+now,customer:who,items,note:"",raw:"",created:now,done:false});
   carts[mode]={who:"",items:[]};saveCarts();renderPick();
   const msg=old?t("updated"):isIn?t("savedIn"):t("saved");st.textContent=msg;setTimeout(()=>{if(st.textContent===msg)st.textContent=""},2500);
@@ -991,7 +1018,10 @@ function renderScanHead(){
   const lastKg=[...b].reverse().find(x=>x.kg!=null),rp=$("#sRepeat"),un=$("#sUndo");
   if(rp){rp.hidden=!lastKg;if(lastKg)rp.textContent=t("repeatBox").replace("{kg}",fmtKg(lastKg.kg))}
   if(un){un.hidden=!b.length;un.textContent=t("undoLast")}
-  $("#sLast").innerHTML=b.slice(-5).reverse().map((x,i)=>`<div><span>${b.length-i}. ${esc(scanProdName(x)||x.gtin||"")}${x.manual?" ("+t("manualTag")+")":""}</span><b>${x.kg!=null?fmtKg(x.kg):"–"}</b></div>`).join("");
+  $("#sLast").innerHTML=b.map((x,i)=>[x,i]).reverse().map(([x,i])=>`<div class="sbox"><span dir="auto">${i+1}. ${esc(scanProdName(x)||(x.gtin?"…"+x.gtin.slice(-6):""))} <small>(${x.ocr?t("readTag"):x.manual?t("manualTag"):t("codeTag")})</small></span>
+    <button class="skgb" data-skg="${x.id}">${x.kg!=null?fmtKg(x.kg):"–"}</button><button class="sxb" data-srm="${x.id}" aria-label="${t("remove")} ${i+1}">✕</button></div>`).join("");
+  $("#sLast").querySelectorAll("[data-srm]").forEach(e=>e.onclick=()=>{const k=scanS.boxes.findIndex(y=>y.id===e.dataset.srm);if(k<0)return;scanS.boxes.splice(k,1);saveScan();renderScanHead();smsg(t("boxRemoved").replace("{n}",k+1),"warn")});
+  $("#sLast").querySelectorAll("[data-skg]").forEach(e=>e.onclick=()=>{const bx=scanS.boxes.find(y=>y.id===e.dataset.skg);if(!bx)return;const v=askKg(t("editKgQ"),bx.kg!=null?String(bx.kg).replace(".",lang==="en"?".":","):"");if(v===undefined)return;bx.kg=v;saveScan();renderScanHead()});
 }
 const scanProdName=x=>x.gtin&&(scanS.prod[x.gtin]||gtinMap[x.gtin])||(x.gtin?"":scanS.prod.manual)||"";
 // one barcode seen in the camera
@@ -1009,10 +1039,14 @@ function onCode(raw){
 async function startCam(){
   smsg(t("scanHint"));
   try{
-    cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}},audio:false});
+    cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:2560},height:{ideal:1440}},audio:false});
   }catch(e){smsg(t("camDenied"),"warn");return}
   const v=$("#sVideo");v.srcObject=cam;try{await v.play()}catch(e){}
   const tr=cam.getVideoTracks()[0],caps=tr.getCapabilities?tr.getCapabilities():{};
+  if(caps.focusMode&&caps.focusMode.includes("continuous"))tr.applyConstraints({advanced:[{focusMode:"continuous"}]}).catch(()=>{});
+  const zb=$("#sZoomBox"),zi=$("#sZoom");
+  if(caps.zoom&&caps.zoom.max>caps.zoom.min){zb.hidden=false;zi.min=caps.zoom.min;zi.max=caps.zoom.max;zi.step=caps.zoom.step||0.1;
+    const st=tr.getSettings?tr.getSettings():{};zi.value=st.zoom||caps.zoom.min;zi.oninput=()=>tr.applyConstraints({advanced:[{zoom:Number(zi.value)}]}).catch(()=>{})}else zb.hidden=true;
   const tb=$("#sTorch");tb.hidden=!caps.torch;let torchOn=false;tb.onclick=()=>{torchOn=!torchOn;tr.applyConstraints({advanced:[{torch:torchOn}]}).catch(()=>{})};
   if(!detector&&!zx&&"BarcodeDetector" in window){try{const f=await BarcodeDetector.getSupportedFormats();
     if(f.includes("code_128"))detector=new BarcodeDetector({formats:f.filter(x=>["code_128","ean_13","ean_8","qr_code","data_matrix","itf","upc_a"].includes(x))})}catch(e){}}
@@ -1025,7 +1059,9 @@ async function startCam(){
     try{
       if(v.readyState>=2){
         if(detector){const codes=await detector.detect(v);for(const c of codes)if(c.rawValue)onCode(c.rawValue)}
-        else{const vw=v.videoWidth,vh=v.videoHeight,sc=Math.min(1,1280/vw);zx.c.width=vw*sc|0;zx.c.height=vh*sc|0;zx.x.drawImage(v,0,0,zx.c.width,zx.c.height);
+        else{const vw=v.videoWidth,vh=v.videoHeight;zx.f=(zx.f||0)+1;
+          if(zx.f%2){const sc=Math.min(1,1280/vw);zx.c.width=vw*sc|0;zx.c.height=vh*sc|0;zx.x.drawImage(v,0,0,zx.c.width,zx.c.height)}
+          else{const sw=vw*.5,sh=vh*.5,sc=Math.min(2,1280/sw);zx.c.width=sw*sc|0;zx.c.height=sh*sc|0;zx.x.drawImage(v,vw*.25,vh*.25,sw,sh,0,0,zx.c.width,zx.c.height)}
           try{const bmp=new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(zx.c)));onCode(zx.r.decodeWithState(bmp).getText())}catch(e){}finally{try{zx.r.reset()}catch(e){}}}
       }
     }catch(e){}
@@ -1039,13 +1075,14 @@ async function ocrWorker(){
   if(ocrW)return ocrW;smsg(t("ocrLoad"));
   if(!window.Tesseract)await loadScript("ocr/tesseract.min.js");
   ocrW=await Tesseract.createWorker("eng",1,{workerPath:"ocr/worker.min.js",corePath:"ocr/",langPath:"ocr/",gzip:true});
-  await ocrW.setParameters({tessedit_char_whitelist:"0123456789.,kgKG ",tessedit_pageseg_mode:"11"});
+  await ocrW.setParameters({tessedit_char_whitelist:"0123456789.,kgKGlbsLBS ",tessedit_pageseg_mode:"11"});
   return ocrW;
 }
-function frameCrop(){
+function frameCrop(r={x:.06,y:.22,w:.88,h:.56},maxW=2200,stretch=true){
   const v=$("#sVideo"),vw=v.videoWidth,vh=v.videoHeight;if(!vw)return null;
-  const sx=vw*.06,sy=vh*.22,sw=vw*.88,sh=vh*.56,sc=Math.min(2,1400/sw),c=document.createElement("canvas");
+  const sx=vw*r.x,sy=vh*r.y,sw=vw*r.w,sh=vh*r.h,sc=Math.min(3,maxW/sw),c=document.createElement("canvas");
   c.width=sw*sc|0;c.height=sh*sc|0;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(v,sx,sy,sw,sh,0,0,c.width,c.height);
+  if(!stretch)return c;   // first tries: the picture as it is (extra contrast can turn small print into noise)
   const d=x.getImageData(0,0,c.width,c.height),a=d.data,h=new Uint32Array(256);
   for(let i=0;i<a.length;i+=4){const g=(a[i]*299+a[i+1]*587+a[i+2]*114)/1000|0;a[i]=g;h[g]++}
   const n=a.length/4;let lo=0,hi=255,acc=0;for(let q=0;q<256;q++){acc+=h[q];if(acc>n*.02){lo=q;break}}acc=0;for(let q=255;q>=0;q--){acc+=h[q];if(acc>n*.02){hi=q;break}}
@@ -1055,10 +1092,12 @@ function frameCrop(){
 // pick the weight: a number followed by "kg" wins; otherwise the biggest printed number
 function pickWeight(data){
   const words=(data.words||[]).map(w=>({t:String(w.text).trim(),h:w.bbox?w.bbox.y1-w.bbox.y0:0})).filter(w=>w.t);
-  const txt=String(data.text||"").replace(/(\d)\s*[,.]\s*(\d)/g,"$1.$2");
+  const txt=String(data.text||"").replace(/(\d)[ \t]*[,.][ \t]*(\d)/g,"$1.$2");
   const num=x=>Number(String(x).replace(",","."));
-  const withKg=[...txt.matchAll(/(\d{1,3}(?:\.\d{1,3})?)\s*k(?:\s*[gq9])?(?![a-z])/gi)].map(m=>num(m[1])).filter(v=>v>0&&v<=100);
+  const withKg=[...txt.matchAll(/(?<![\d.])(\d{1,3}(?:\.\d{1,3})?)[ \t]*k(?:[ \t]*[gq9])?s?(?![a-z\d])/gi)].map(m=>num(m[1])).filter(v=>v>0&&v<=100);
   if(withKg.length){let best=withKg[0],bh=-1;for(const v of withKg){const w=words.find(w=>num(w.t.replace(/kg/i,""))===v);if(w&&w.h>bh){bh=w.h;best=v}}return{kg:best,sure:true}}
+  const withLb=[...txt.matchAll(/(?<![\d.])(\d{1,3}(?:\.\d{1,3})?)[ \t]*l[ \t]*b[ \t]*s?(?![a-z\d])/gi)].map(m=>num(m[1])*0.45359237).filter(v=>v>0&&v<=100);
+  if(withLb.length)return{kg:Math.round(withLb[0]*1000)/1000,sure:true,lb:true};
   const nums=words.map(w=>({v:num(w.t.replace(/[^\d.,]/g,"")),h:w.h,s:w.t})).filter(w=>/\d/.test(w.s)&&w.v>0&&w.v<=100&&!/\d{5,}/.test(w.s));
   if(!nums.length)return null;nums.sort((a,b)=>b.h-a.h);return{kg:nums[0].v,sure:false};
 }
@@ -1066,13 +1105,17 @@ function addKgBox(kg,how){scanS.boxes.push({id:how+Date.now()+"_"+scanS.boxes.le
 async function readWeight(){
   if(ocrBusy)return;const b=$("#sRead");ocrBusy=true;b.disabled=true;
   try{
-    const c=frameCrop();if(!c){smsg(t("ocrNone"),"warn");return}
+    if(!frameCrop()){smsg(t("ocrNone"),"warn");return}
     let w;try{w=await ocrWorker()}catch(e){smsg(t("ocrFail"),"warn");return}
     smsg(t("readingKg"));
-    const r=await w.recognize(c),pick=pickWeight(r.data);
+    const W={x:.06,y:.22,w:.88,h:.56},M={x:.2,y:.3,w:.6,h:.4};
+    const passes=[[W,2200,"11",false],[M,2400,"11",false],[W,2600,"6",true],[M,3000,"6",true]];
+    let pick=null;
+    for(const [rg,mw,psm,st] of passes){const c=frameCrop(rg,mw,st);if(!c)break;await w.setParameters({tessedit_pageseg_mode:psm});
+      const pk=pickWeight((await w.recognize(c)).data);if(pk&&pk.sure){pick=pk;break}if(pk&&!pick)pick=pk}
+    await w.setParameters({tessedit_pageseg_mode:"11"});
     if(!pick){beep(false);smsg(t("ocrNone"),"warn");return}
     let kg=Math.round(pick.kg*1000)/1000;
-    if(!pick.sure){const v=askKg(t("ocrAsk").replace("{kg}",fmtKg(kg)),String(kg).replace(".",lang==="en"?".":","));if(v===undefined||v===null){smsg("");return}kg=v}
     addKgBox(kg,"o");smsg(t("ocrAdded").replace("{n}",scanS.boxes.length).replace("{kg}",fmtKg(kg)),"ok");
   }catch(e){smsg(t("ocrFail"),"warn")}
   finally{ocrBusy=false;b.disabled=false}
@@ -1123,6 +1166,8 @@ function renderScanSum(){
     if(!b.length){closeScan();return}
     if([...groups.keys()].some(k=>!prodOf(k))){$("#sumStatus").textContent=t("needProd");return}
     const c=carts.in,msg=[];
+    c.scans=(c.scans||[]).concat([{at:Date.now(),expected:scanS.expected||null,
+      boxes:b.map(x=>({kg:x.kg,product:prodOf(x.gtin||"manual"),gtin:x.gtin||null,how:x.ocr?"read":x.manual?"hand":"code"}))}]);
     for(const [k,xs] of groups){const name=prodOf(k),gk=Math.round(xs.reduce((a,x)=>a+(x.kg||0),0)*1000)/1000,u=unitOf(name);
       let it=c.items.find(i=>i.product===name);if(!it){it={product:name,qty:0,unit:u};c.items.push(it)}
       if(u==="kg"){it.qty=Math.round((it.qty+gk)*1000)/1000;msg.push(`${fmt(gk)} kg ${name}`)}
@@ -1350,6 +1395,12 @@ function render(){
     orders=orders.map(o=>o.customer===old?{...o,customer:nn}:o);persist();render()});
   const qi=$("#q");if(qi)qi.oninput=e=>{q=e.target.value;const pos=e.target.selectionStart;render();const n=$("#q");n.focus();n.setSelectionRange(pos,pos)};
 }
+function scanDetails(r){
+  if(!r.scans||!r.scans.length)return"";const all=r.scans.flatMap(x=>x.boxes),kg=all.reduce((a,y)=>a+(y.kg||0),0);
+  const how=h=>h==="read"?t("readTag"):h==="hand"?t("manualTag"):t("codeTag");
+  return `<details class="scandet"><summary>${esc(t("scanSaved").replace("{n}",all.length).replace("{kg}",fmtKg(kg)))}</summary>
+    ${all.map((y,i)=>`<div><span dir="auto">${i+1}. ${esc(y.product||"")} <small>(${how(y.how)})</small></span><b>${y.kg!=null?fmtKg(y.kg):"–"}</b></div>`).join("")}</details>`;
+}
 function renderStockViews(v){
   const many=(view==="stock"?stockRows().length:received.length)>6;
   const searchBox=many?`<input class="search" id="q" dir="auto" placeholder="${t("search")}" value="${esc(q)}">`:"";
@@ -1372,7 +1423,7 @@ function renderStockViews(v){
   }else{
     const list=received.filter(r=>!q||(r.supplier+" "+r.items.map(i=>i.product+" "+i.product_ar).join(" ")+" "+r.note).toLowerCase().includes(ql)).sort((a,b)=>b.created-a.created);
     v.innerHTML=searchBox+(list.length?`<div class="grid">${list.map(r=>`<article class="slip inl"><h2 dir="auto">${r.adjust?"⚖️ ":"🚚 "}${esc(r.supplier)}</h2><div class="meta">${when(r.created)}${r.note?` · <span dir="auto">${esc(r.note)}</span>`:""}</div>
-      <ul>${r.items.map(itemLi).join("")}</ul>
+      <ul>${r.items.map(itemLi).join("")}</ul>${scanDetails(r)}
       <div class="row">${r.adjust?"":`<button class="small" data-editin="${r.id}">${t("edit")}</button>`}<button class="small del" data-deli="${r.id}">${armed===r.id?t("sure"):t("remove")}</button></div></article>`).join("")}</div>`
       :`<div class="empty">${t("emptyIn")}</div>`);
     v.querySelectorAll("[data-editin]").forEach(b=>b.onclick=()=>{const r=received.find(x=>x.id===b.dataset.editin);if(r)editSaved(r,true)});
