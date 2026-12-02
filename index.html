@@ -163,6 +163,9 @@ li:last-child{border-bottom:0}
 .sbtns{display:flex;gap:8px;padding:0 16px 10px;flex-wrap:wrap}
 .sbtns button{flex:1 1 120px;min-height:58px;font-size:18px;background:#2a2a2a;color:#fff;border-color:#444}
 .sbtns .pri{background:var(--ok);border-color:var(--ok);flex:1 1 100%}
+.sbtns .sread{background:#f0f0f0;color:#111;border-color:#f0f0f0;flex:1 1 100%;min-height:66px;font:800 22px Archivo,"Noto Sans Arabic",sans-serif}
+.sbtns .srep{background:#1f4d2a;border-color:#2f6b3a;flex:1 1 100%;min-height:60px;font-size:20px;font-weight:800}
+.sbtns button:disabled{opacity:.5}
 .slast{padding:0 16px calc(16px + env(safe-area-inset-bottom));font-size:16px;color:#ccc}
 .slast div{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #333}
 #scanSum{background:var(--bg);color:var(--ink);min-height:100%;padding:16px max(5vw,16px) calc(24px + env(safe-area-inset-bottom))}
@@ -317,7 +320,7 @@ li{font-size:19px;padding:9px 0}
     <div class="shead"><div><span class="scount" id="sCount">0</span> <span id="sCountL"></span></div><div class="skg" id="sKg">0 kg</div><button class="sx" id="sClose">✕</button></div>
     <div class="svid"><video id="sVideo" playsinline muted autoplay></video><div class="saim"></div><div class="sflash" id="sFlash"></div></div>
     <div class="smsg" id="sMsg" role="status"></div>
-    <div class="sbtns"><button id="sTorch" hidden></button><button id="sManual"></button><button class="pri" id="sDone"></button></div>
+    <div class="sbtns"><button class="sread" id="sRead"></button><button class="srep" id="sRepeat" hidden></button><button id="sManual"></button><button id="sUndo" hidden></button><button id="sTorch" hidden></button><button class="pri" id="sDone"></button></div>
     <div class="slast" id="sLast"></div>
   </div>
   <div id="scanSum" hidden></div>
@@ -464,6 +467,11 @@ Object.assign(T.en,{"palletLabel": "This is the pallet label – scan the boxes 
 Object.assign(T.pl,{"palletLabel": "To etykieta palety – skanuj kartony pojedynczo.", "notBox": "Nieznany kod – to nie jest etykieta kartonu."});
 Object.assign(T.da,{"palletLabel": "Dette er pallens etiket – scan kasserne én ad gangen.", "notBox": "Ukendt kode – dette er ikke en kasseetiket."});
 Object.assign(T.ar,{"palletLabel": "هذا ملصق المنصّة – امسح الكراتين واحدة تلو الأخرى.", "notBox": "رمز غير معروف – هذا ليس ملصق كرتونة."});
+Object.assign(T.sv,{"readKg": "🔢 Läs vikt", "readingKg": "Läser vikten…", "ocrAdded": "✓ Låda {n}: {kg} (läst från etiketten)", "ocrAsk": "Läste {kg}. Stämmer vikten? Ändra om det behövs:", "ocrNone": "Hittade ingen vikt. Håll kameran närmare siffran och försök igen – eller tryck + Låda utan kod.", "repeatBox": "+1 låda à {kg}", "undoLast": "↩ Ångra senaste", "undone": "Senaste lådan borttagen.", "ocrLoad": "Startar textläsningen första gången… (några sekunder)", "ocrFail": "Textläsningen kunde inte starta. Skriv vikten med + Låda utan kod."});
+Object.assign(T.en,{"readKg": "🔢 Read weight", "readingKg": "Reading the weight…", "ocrAdded": "✓ Box {n}: {kg} (read from the label)", "ocrAsk": "Read {kg}. Is the weight right? Change it if needed:", "ocrNone": "No weight found. Hold the camera closer to the number and try again – or tap + Box without code.", "repeatBox": "+1 box at {kg}", "undoLast": "↩ Undo last", "undone": "Last box removed.", "ocrLoad": "Starting text reading the first time… (a few seconds)", "ocrFail": "Text reading could not start. Type the weight with + Box without code."});
+Object.assign(T.pl,{"readKg": "🔢 Odczytaj wagę", "readingKg": "Odczytuję wagę…", "ocrAdded": "✓ Karton {n}: {kg} (odczytano z etykiety)", "ocrAsk": "Odczytano {kg}. Czy waga się zgadza? Popraw w razie potrzeby:", "ocrNone": "Nie znaleziono wagi. Przybliż kamerę do liczby i spróbuj ponownie – albo naciśnij + Karton bez kodu.", "repeatBox": "+1 karton po {kg}", "undoLast": "↩ Cofnij ostatni", "undone": "Usunięto ostatni karton.", "ocrLoad": "Uruchamiam odczyt tekstu pierwszy raz… (kilka sekund)", "ocrFail": "Nie udało się uruchomić odczytu tekstu. Wpisz wagę przez + Karton bez kodu."});
+Object.assign(T.da,{"readKg": "🔢 Læs vægt", "readingKg": "Læser vægten…", "ocrAdded": "✓ Kasse {n}: {kg} (læst fra etiketten)", "ocrAsk": "Læste {kg}. Passer vægten? Ret den om nødvendigt:", "ocrNone": "Fandt ingen vægt. Hold kameraet tættere på tallet og prøv igen – eller tryk + Kasse uden kode.", "repeatBox": "+1 kasse à {kg}", "undoLast": "↩ Fortryd seneste", "undone": "Seneste kasse fjernet.", "ocrLoad": "Starter tekstlæsning første gang… (nogle sekunder)", "ocrFail": "Tekstlæsningen kunne ikke starte. Skriv vægten med + Kasse uden kode."});
+Object.assign(T.ar,{"readKg": "🔢 اقرأ الوزن", "readingKg": "جارٍ قراءة الوزن…", "ocrAdded": "✓ كرتونة {n}: {kg} (مقروء من الملصق)", "ocrAsk": "قرأت {kg}. هل الوزن صحيح؟ عدّله إن لزم:", "ocrNone": "لم أجد وزناً. قرّب الكاميرا من الرقم وحاول مجدداً – أو اضغط + كرتونة بدون رمز.", "repeatBox": "+1 كرتونة بوزن {kg}", "undoLast": "↩ تراجع عن الأخيرة", "undone": "حُذفت الكرتونة الأخيرة.", "ocrLoad": "تشغيل قراءة النص لأول مرة… (بضع ثوانٍ)", "ocrFail": "تعذّر تشغيل قراءة النص. اكتب الوزن عبر + كرتونة بدون رمز."});
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){if(!ls._warned){ls._warned=true;setTimeout(()=>{try{alert(T[lang]?T[lang].storeFull:T.sv.storeFull)}catch(_){}},0)}}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let lang=ls.get("ob_lang","sv");if(!["sv","en","pl","da","ar"].includes(lang))lang="sv";
 const LOC=()=>({sv:"sv-SE",en:"en-GB",pl:"pl-PL",da:"da-DK",ar:"ar"})[lang];
@@ -471,7 +479,7 @@ const t=k=>T[lang][k]??T.sv[k];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>(Math.round(n*100)/100).toLocaleString(LOC());
-const APP_VERSION="22 · skanna pall";
+const APP_VERSION="23 · läs vikt";
 const UNITS=["kg","kartong","st","låda","liter","paket"];
 
 const CATS=[["kyckling","🐔","catKyckling"],["kott","🐄","catKott"],["lamm","🐑","catLamm"],["ovrigt","🍟","catOvrigt"]];
@@ -980,6 +988,9 @@ function renderScanHead(){
   const b=scanS.boxes,kg=b.reduce((a,x)=>a+(x.kg||0),0),nk=b.filter(x=>x.kg==null).length;
   $("#sCount").textContent=b.length;$("#sCountL").textContent=boxWord(b.length);
   $("#sKg").textContent=fmtKg(kg)+(nk?" · "+t("noKgBoxes").replace("{n}",nk):"");
+  const lastKg=[...b].reverse().find(x=>x.kg!=null),rp=$("#sRepeat"),un=$("#sUndo");
+  if(rp){rp.hidden=!lastKg;if(lastKg)rp.textContent=t("repeatBox").replace("{kg}",fmtKg(lastKg.kg))}
+  if(un){un.hidden=!b.length;un.textContent=t("undoLast")}
   $("#sLast").innerHTML=b.slice(-5).reverse().map((x,i)=>`<div><span>${b.length-i}. ${esc(scanProdName(x)||x.gtin||"")}${x.manual?" ("+t("manualTag")+")":""}</span><b>${x.kg!=null?fmtKg(x.kg):"–"}</b></div>`).join("");
 }
 const scanProdName=x=>x.gtin&&(scanS.prod[x.gtin]||gtinMap[x.gtin])||(x.gtin?"":scanS.prod.manual)||"";
@@ -1022,16 +1033,63 @@ async function startCam(){
   };
   tick();
 }
+// read a printed weight ("20 kg", "Netto 7,24 kg") from the middle of the camera picture; one tap = one box
+let ocrW=null,ocrBusy=false;
+async function ocrWorker(){
+  if(ocrW)return ocrW;smsg(t("ocrLoad"));
+  if(!window.Tesseract)await loadScript("ocr/tesseract.min.js");
+  ocrW=await Tesseract.createWorker("eng",1,{workerPath:"ocr/worker.min.js",corePath:"ocr/",langPath:"ocr/",gzip:true});
+  await ocrW.setParameters({tessedit_char_whitelist:"0123456789.,kgKG ",tessedit_pageseg_mode:"11"});
+  return ocrW;
+}
+function frameCrop(){
+  const v=$("#sVideo"),vw=v.videoWidth,vh=v.videoHeight;if(!vw)return null;
+  const sx=vw*.06,sy=vh*.22,sw=vw*.88,sh=vh*.56,sc=Math.min(2,1400/sw),c=document.createElement("canvas");
+  c.width=sw*sc|0;c.height=sh*sc|0;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(v,sx,sy,sw,sh,0,0,c.width,c.height);
+  const d=x.getImageData(0,0,c.width,c.height),a=d.data,h=new Uint32Array(256);
+  for(let i=0;i<a.length;i+=4){const g=(a[i]*299+a[i+1]*587+a[i+2]*114)/1000|0;a[i]=g;h[g]++}
+  const n=a.length/4;let lo=0,hi=255,acc=0;for(let q=0;q<256;q++){acc+=h[q];if(acc>n*.02){lo=q;break}}acc=0;for(let q=255;q>=0;q--){acc+=h[q];if(acc>n*.02){hi=q;break}}
+  const k=255/Math.max(1,hi-lo);for(let i=0;i<a.length;i+=4){const g=Math.max(0,Math.min(255,(a[i]-lo)*k));a[i]=a[i+1]=a[i+2]=g}
+  x.putImageData(d,0,0);return c;
+}
+// pick the weight: a number followed by "kg" wins; otherwise the biggest printed number
+function pickWeight(data){
+  const words=(data.words||[]).map(w=>({t:String(w.text).trim(),h:w.bbox?w.bbox.y1-w.bbox.y0:0})).filter(w=>w.t);
+  const txt=String(data.text||"").replace(/(\d)\s*[,.]\s*(\d)/g,"$1.$2");
+  const num=x=>Number(String(x).replace(",","."));
+  const withKg=[...txt.matchAll(/(\d{1,3}(?:\.\d{1,3})?)\s*k(?:\s*[gq9])?(?![a-z])/gi)].map(m=>num(m[1])).filter(v=>v>0&&v<=100);
+  if(withKg.length){let best=withKg[0],bh=-1;for(const v of withKg){const w=words.find(w=>num(w.t.replace(/kg/i,""))===v);if(w&&w.h>bh){bh=w.h;best=v}}return{kg:best,sure:true}}
+  const nums=words.map(w=>({v:num(w.t.replace(/[^\d.,]/g,"")),h:w.h,s:w.t})).filter(w=>/\d/.test(w.s)&&w.v>0&&w.v<=100&&!/\d{5,}/.test(w.s));
+  if(!nums.length)return null;nums.sort((a,b)=>b.h-a.h);return{kg:nums[0].v,sure:false};
+}
+function addKgBox(kg,how){scanS.boxes.push({id:how+Date.now()+"_"+scanS.boxes.length,code:"",gtin:null,kg,manual:how!=="o",ocr:how==="o",t:Date.now()});saveScan();renderScanHead();beep(true);flash(true)}
+async function readWeight(){
+  if(ocrBusy)return;const b=$("#sRead");ocrBusy=true;b.disabled=true;
+  try{
+    const c=frameCrop();if(!c){smsg(t("ocrNone"),"warn");return}
+    let w;try{w=await ocrWorker()}catch(e){smsg(t("ocrFail"),"warn");return}
+    smsg(t("readingKg"));
+    const r=await w.recognize(c),pick=pickWeight(r.data);
+    if(!pick){beep(false);smsg(t("ocrNone"),"warn");return}
+    let kg=Math.round(pick.kg*1000)/1000;
+    if(!pick.sure){const v=askKg(t("ocrAsk").replace("{kg}",fmtKg(kg)),String(kg).replace(".",lang==="en"?".":","));if(v===undefined||v===null){smsg("");return}kg=v}
+    addKgBox(kg,"o");smsg(t("ocrAdded").replace("{n}",scanS.boxes.length).replace("{kg}",fmtKg(kg)),"ok");
+  }catch(e){smsg(t("ocrFail"),"warn")}
+  finally{ocrBusy=false;b.disabled=false}
+}
 function stopCam(){clearTimeout(scanLoop);scanLoop=null;if(cam){cam.getTracks().forEach(x=>x.stop());cam=null}const v=$("#sVideo");if(v)v.srcObject=null}
 function openScan(){$("#sClose").setAttribute("aria-label",t("sClose"));$("#scan").hidden=false;$("#scanLive").hidden=false;$("#scanSum").hidden=true;document.body.style.overflow="hidden";
-  $("#sManual").textContent=t("manualBox");$("#sDone").textContent=t("scanDone");$("#sTorch").textContent=t("torch");renderScanHead();seen={};startCam()}
-function closeScan(){stopCam();$("#scan").hidden=true;document.body.style.overflow="";renderPick()}
+  $("#sManual").textContent=t("manualBox");$("#sDone").textContent=t("scanDone");$("#sRead").textContent=t("readKg");$("#sTorch").textContent=t("torch");renderScanHead();seen={};startCam()}
+function closeScan(){stopCam();if(ocrW){ocrW.terminate().catch(()=>{});ocrW=null}$("#scan").hidden=true;document.body.style.overflow="";renderPick()}
 function askKg(q,def){const a=prompt(q,def??"");if(a===null)return undefined;const v=Number(String(a).trim().replace(",","."));return v>0?Math.round(v*1000)/1000:null}
 function addManualBox(){const kg=askKg(t("manualQ"));if(kg===undefined)return;const lastG=[...scanS.boxes].reverse().find(x=>x.gtin);
   scanS.boxes.push({id:"m"+Date.now(),code:"",gtin:lastG?lastG.gtin:null,kg,manual:true,t:Date.now()});saveScan();renderScanHead();
   if(!$("#scanSum").hidden)renderScanSum();else smsg(t("scanned").replace("{n}",scanS.boxes.length).replace("{kg}",kg!=null?fmtKg(kg):"–"),"ok")}
 $("#scanBtn").onclick=openScan;
 $("#sManual").onclick=addManualBox;
+$("#sRead").onclick=readWeight;
+$("#sRepeat").onclick=()=>{const l=[...scanS.boxes].reverse().find(x=>x.kg!=null);if(!l)return;addKgBox(l.kg,"r");smsg(t("scanned").replace("{n}",scanS.boxes.length).replace("{kg}",fmtKg(l.kg)),"ok")};
+$("#sUndo").onclick=()=>{if(!scanS.boxes.length)return;scanS.boxes.pop();saveScan();renderScanHead();smsg(t("undone"),"warn")};
 $("#sClose").onclick=closeScan;   // boxes stay saved: "Fortsätt skanna" picks up where you left off
 $("#sDone").onclick=()=>{stopCam();$("#scanLive").hidden=true;$("#scanSum").hidden=false;renderScanSum();$("#scan").scrollTop=0};
 document.addEventListener("visibilitychange",()=>{if($("#scan").hidden||$("#scanLive").hidden)return;if(document.hidden)stopCam();else if(!cam)startCam()});
@@ -1441,7 +1499,7 @@ function applyMode(){
   if(!listening)$("#micBtn").textContent=t("micShort");
 }
 
-window.__ob={parseOffline,stockRows,parseOcr,matchCatalog,catOf,toCatalogItem,buildPrint,weekQuery,weekOf,parseGS1};
+window.__ob={parseOffline,stockRows,parseOcr,matchCatalog,catOf,toCatalogItem,buildPrint,weekQuery,weekOf,parseGS1,pickWeight};
 load();loadBig();
 // renamed products: update a saved product list and earlier orders/deliveries once
 (()=>{if(ls.get("ob_mig_names1",""))return;
