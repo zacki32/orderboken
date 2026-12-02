@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Beställningar">
+<meta name="theme-color" content="#8c1c13">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" href="../icon-192.png">
+<link rel="manifest" href="manifest.json">
+</head>
+<body>
+<title>Kundbeställningar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a wholesaler's daily tool, used on a phone between calls
+   IDEA the butcher's order slip: one ruled sheet that adds up every customer's order
+   PICTURE the total slip itself, big quantities in a column, red header band
+   COLOUR butcher-paper white ground, oxblood red, dark brown ink, pale pink tint
+   TYPE Roboto Slab 800 + Inter
+   LAYOUT laptop: paste + orders left, sticky total slip right; phone: title, slip, paste, orders */
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f4,#1a1311);--card:light-dark(#ffffff,#241a17);--ink:light-dark(#2a1a14,#f3e9e4);--mut:light-dark(#7a645a,#b9a39a);--line:light-dark(#e8ddd5,#3a2c27);--red:light-dark(#8c1c13,#e0574a);--redbg:light-dark(#8c1c13,#6e1a12);--tint:light-dark(#f7e9e5,#33201c);--ok:light-dark(#2f6b3a,#7cc48a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding-block:24px 64px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+h1{font:800 clamp(30px,5vw,44px)/1.05 "Roboto Slab",Georgia,serif;letter-spacing:-.02em;margin:0}
+h2{font:700 20px/1.2 "Roboto Slab",Georgia,serif;margin:0 0 12px}
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 16px;margin-bottom:20px}
+.top p{margin:4px 0 0;color:var(--mut)}
+.grid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,440px);align-items:start}.slipcol{position:sticky;top:16px;grid-column:2;grid-row:1/span 2}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.slip{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.sliphd{background:var(--redbg);color:#fff;padding:16px 18px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.sliphd h2{color:#fff;margin:0;font-size:22px}
+.sliphd span{opacity:.85;font-size:14px}
+.rows{padding:4px 18px}
+.trow{display:grid;grid-template-columns:max-content minmax(0,1fr) auto;gap:4px 14px;align-items:baseline;padding:12px 0;border-bottom:1px dashed var(--line);cursor:pointer}
+.trow:last-child{border-bottom:0}
+.cathd{font:700 13px Inter,sans-serif;color:var(--red);padding:14px 0 2px;border-bottom:2px solid var(--red)}
+.qty{font:800 28px/1 "Roboto Slab",Georgia,serif;color:var(--red);white-space:nowrap;text-align:right;min-width:3.2em}
+.qty small{font:600 14px Inter,sans-serif;color:var(--mut);margin-left:3px}
+.pname{font-weight:600;font-size:17px;overflow-wrap:anywhere}
+.who{font-size:13px;color:var(--mut);white-space:nowrap}
+.detail{grid-column:2/-1;font-size:14px;color:var(--mut)}
+.empty{padding:28px 18px;color:var(--mut);text-align:center}
+.slipft{border-top:1px solid var(--line);padding:14px 18px;display:flex;gap:10px;flex-wrap:wrap}
+button,.btn{font:600 15px Inter,sans-serif;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:hover,.btn:hover{border-color:var(--red)}
+button:focus-visible,.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.pri{background:var(--red);border-color:var(--red);color:#fff}
+.pri:hover{filter:brightness(1.1)}
+button:disabled{opacity:.55;cursor:default}
+.link{border:0;background:none;color:var(--red);padding:0 6px;min-height:36px}
+textarea,input,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+textarea{min-height:130px;resize:vertical}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.msg{font-size:14px;color:var(--mut);margin:10px 0 0}
+.msg.err{color:var(--red)}
+.ed{margin-top:16px;border-top:1px solid var(--line);padding-top:16px}
+.erow{display:grid;grid-template-columns:minmax(0,1fr) 84px 92px 40px;gap:8px;margin-bottom:8px}
+.erow button{padding:0;min-height:44px}
+.lbl{font-size:13px;color:var(--mut);margin:0 0 4px;display:block}
+.olist{display:grid;gap:10px}
+.order{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg)}
+.ohd{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.ohd b{font-size:17px}
+.ohd time{font-size:13px;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.chip{background:var(--tint);border-radius:999px;padding:3px 10px;font-size:14px}
+.chip b{color:var(--red)}
+.note{font-size:14px;color:var(--mut);margin:4px 0 0}
+.confirm{background:var(--tint);border-radius:10px;padding:12px;margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.store{font-size:13px;color:var(--mut)}
+.store.ok::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px}
+@media(max-width:520px){.erow{grid-template-columns:minmax(0,1fr) 70px 80px 40px;gap:6px}.qty{font-size:24px}}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <div><h1>Kundbeställningar</h1><p>Klistra in kundernas WhatsApp-meddelanden, så räknar appen ihop vad du ska beställa.</p></div>
+    <span class="store" id="store">Sparas på den här telefonen</span>
+  </div>
+
+  <div class="grid">
+    <section class="slipcol">
+      <div class="slip">
+        <div class="sliphd"><h2>Totalt att beställa</h2><span id="slipmeta">0 kunder</span></div>
+        <div class="rows" id="totals"><div class="empty">Inga beställningar än.<br>Klistra in ett meddelande för att börja.</div></div>
+        <div class="slipft">
+          <button class="pri" id="copyBtn" type="button">Kopiera listan</button>
+          <a class="btn" id="waBtn" href="https://wa.me/" target="_blank" rel="noopener">Skicka i WhatsApp</a>
+          <button id="clearBtn" type="button">Ny omgång</button>
+        </div>
+        <div id="clearBox" hidden style="padding:0 18px 16px"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Ny beställning</h2>
+      <label class="lbl" for="paste">Klistra in kundens meddelande</label>
+      <textarea id="paste" placeholder="[09:14, 2026-12-02] Restaurang Zaytoun: Hej! 5 kartonger filé, 3 krt vingar och 20 kg köttfärs 10% tack"></textarea>
+      <div class="acts">
+        <button class="pri" id="readBtn" type="button">Läs av meddelandet</button>
+        <button id="manualBtn" type="button">Skriv in själv</button>
+        <button class="link" id="exBtn" type="button">Prova med exempel</button>
+      </div>
+      <p class="msg" id="readMsg" hidden></p>
+
+      <form class="ed" id="editor" hidden>
+        <label class="lbl" for="cust">Kund</label>
+        <input id="cust" placeholder="Kundens namn" autocomplete="off">
+        <p class="lbl" style="margin-top:14px">Varor (kolla att allt stämmer)</p>
+        <div id="erows"></div>
+        <button type="button" class="link" id="addRow">+ Lägg till vara</button>
+        <label class="lbl" for="onote" style="margin-top:10px">Anteckning</label>
+        <input id="onote" placeholder="T.ex. leverans fredag" autocomplete="off">
+        <div class="acts">
+          <button class="pri" type="submit" id="saveBtn">Spara beställning</button>
+          <button type="button" id="cancelBtn">Avbryt</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2 id="olistH">Beställningar</h2>
+      <div class="olist" id="olist"><p class="msg">Här visas varje kunds beställning när du sparat den.</p></div>
+    </section>
+
+    <section class="panel">
+      <h2>Spara och flytta</h2>
+      <p class="msg" style="margin-top:0">Allt sparas på den här telefonen. Tryck <b>Spara kopia</b> för att få en fil med alla beställningar. Skicka filen till den nya telefonen eller datorn, öppna appen där och tryck <b>Läs in kopia</b>.</p>
+        <div class="acts"><button type="button" id="bkSave">Spara kopia</button><label class="btn" for="bkFile">Läs in kopia</label><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
+        <p class="msg" id="bkMsg" hidden></p>
+    </section>
+  </div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n).toLocaleString('sv-SE',{maximumFractionDigits:2});
+const UNITS=['kg','kartong','st','låda','paket','liter','g'];
+const EXAMPLE='[09:14, 2026-12-02] Grillhuset Ali: Hej bror! Till fredag:\n- 6 krt kycklingfile\n- vingar 4 kartonger\n- 3 krt hel kyckling 9,6\n- 15 kg köttfärs 18% scan\n- 10 kilo entrekot\n- كرتونين فخذ\nTack!';
+let orders=[], db=null, editingId=null, open=new Set();
+
+// Product list from the order book: [category, name, aliases...]
+const CATS=[['kyckling','Kyckling'],['kott','Kött'],['lamm','Lamm'],['ovrigt','Övrigt']];
+const CAT_UNIT={kyckling:'kartong',kott:'kg',lamm:'kg',ovrigt:'kartong'};
+const CATALOG=[
+['kyckling','Kycklingfilé','filé','file','fille','kycklingfile','kyklingfile','kycklingfille','kycklingbröst','bröstfilé','chicken breast','chicken fillet','صدر دجاج','صدور دجاج','صدر','صدور','فيليه دجاج','فيليه','شيش'],
+['kyckling','Innerfilé','innerfile','inner filé','innerfilé kyckling','innefilé','innefile','tenders','inner fillet','فيليه داخلي','تندر'],
+['kyckling','Kycklingben','kyckling ben','ben','klubbor','klubba','drumstick','drumsticks','دبوس','دبابيس','سيقان'],
+['kyckling','Kyckling lår','kycklinglår','kyklinglår','lår','chicken leg','chicken legs','legs','فخذ','افخاذ','فخاد','وراك','فخذ دجاج','افخاذ دجاج'],
+['kyckling','Kyckling vingar','kycklingvingar','vingar','vinge','wings','chicken wings','اجنحه','اجنحة','جوانح','جناح'],
+['kyckling','Tigh','thigh','thighs','tai','taj','تاي','ثاي'],
+['kyckling','Överlår','overlar','överlår kyckling','upper thigh','فخذ علوي','اعلى الفخذ'],
+['kyckling','Hel kyckling','helkyckling','hela kycklingar','whole chicken','grillkyckling','دجاج كامل','فروج','فراريج','دجاجه كامله'],
+['kyckling','Hel kyckling 7,2'],['kyckling','Hel kyckling 7,8'],['kyckling','Hel kyckling 8,4'],['kyckling','Hel kyckling 9,0'],['kyckling','Hel kyckling 9,6'],['kyckling','Hel kyckling 10,02'],
+['kyckling','Kyckling lever','kycklinglever','lever','chicken liver','كبده دجاج','كبدة دجاج','كبده','كبد'],
+['kyckling','Kyckling hjärta','kycklinghjärta','hjärta','hjärtan','chicken hearts','قلوب','قلب','قلوب دجاج'],
+['kyckling','Kyckling mage','kycklingmage','mage','magar','krås','gizzard','gizzards','قوانص','قانصه'],
+['kyckling','Kyckling benfri','kycklingbenfri','benfri','benfritt','boneless','بدون عظم','مسحب'],
+['kott','Köttfärs','köttfärs','kottfars','nötfärs','färs','fars','mince','minced beef','لحم مفروم','مفروم','لحمه مفرومه'],
+['kott','Köttfärs 10%'],['kott','Köttfärs 18%'],['kott','Köttfärs 18% MB'],['kott','Köttfärs 10% MB'],['kott','Köttfärs 18% SCAN'],['kott','Köttfärs 10% SCAN'],
+['kott','Innelår kött','innelår','innerlår','innelar','innanlår','topside'],
+['kott','Ytterlår kött','ytterlår','ytterlar','silverside','outside'],
+['kott','Fransiska kött','fransiska','fransyska','fransyskan','fransisk','knuckle'],
+['kott','Lårtunga kött','lårtunga','lartunga','lår tunga'],
+['kott','Högrev','hogrev','högreven','chuck'],
+['kott','Ryggbiff','rygbiff','ryggbif','rygg biff','sirloin','ستيك'],
+['kott','Oxfilé','oxfile','ox filé','oxfille','beef fillet','tenderloin','فيليه بقر','فيليه عجل','بفتيك'],
+['kott','Entrecote','entrecôte','entrecot','antrekot','entrekot','ribeye','rib eye','انتركوت'],
+['kott','Ryggbiff med ben','ryggbiff ben','ryggbiff m ben','t-bone','tbone'],
+['kott','Pistol'],
+['kott','Skilt'],
+['kott','Hel kalv','helkalv','whole calf','عجل كامل'],
+['kott','Kalv bringa','kalvbringa','bringa','brisket','صدر عجل'],
+['kott','Skank','shank','skånk','موزه','موزات'],
+['kott','Kalv rostbiff','kalvrostbiff','rostbiff','roastbeef','روستو'],
+['kott','Svans','oxsvans','oxtail','ذيل','ذنب'],
+['kott','Kalv fett','kalvfett','fett','talg','شحم','شحم عجل'],
+['kott','Kalv mage','kalvmage','كرشه','كرشة','كرش'],
+['kott','Kalv fötter','kalvfötter','fötter','كوارع','مقادم عجل'],
+['kott','Shawarma fett','shawarmafett','schawarma fett','شاورما دهن','دهن شاورما'],
+['kott','Hals skivor','halsskivor','hals skiva'],
+['kott','Flank skivor','flankskivor','flank skiva'],
+['kott','Yttre lår skivor','yttre lårskivor','ytterlår skivor','ytterlårskivor'],
+['kott','Flank LT','flank'],
+['kott','Kalv lever','kalvlever','كبده عجل','كبدة عجل'],
+['lamm','Lamm bringa','lammbringa','lamb brisket','صدر غنم'],
+['lamm','Hel lamm IR','hel lamm ir','helt lamm ir','irländsk lamm','irländskt lamm','hel lamm irland'],
+['lamm','Hel lamm SE','hel lamm se','helt lamm se','svensk lamm','svenskt lamm','hel lamm svensk'],
+['lamm','Lamm hals','lammhals','lamb neck','رقبه','رقبة','رقبه غنم'],
+['lamm','Lamm fett','lammfett','لية','ليه','دهن غنم'],
+['lamm','Lamm lägg','lammlägg','lammlagg','lägg','lamb shank','موزه غنم','موزة غنم'],
+['lamm','Lamm rostbiff','lammrostbiff','lamb roast'],
+['lamm','Lamm leg quarter','leg quarter','lammlår','lamm lår','lamb leg','فخذ غنم','فخذ خروف'],
+['lamm','Lamm fötter','lammfötter','مقادم','مقادم غنم','كوارع غنم'],
+['lamm','Lamm mage','lammmage','كرشه غنم','كرش غنم'],
+['lamm','Lamm huvud','lammhuvud','huvud','huvuden','lamb head','راس','روس','راس غنم','روس غنم'],
+['lamm','Lamm lever','lammlever','كبده غنم','كبدة غنم','معلاق'],
+['lamm','Lamm njurar','lammnjurar','njurar','njure','kidneys','كلاوي','كلى'],
+['lamm','Lamm hjärta','lammhjärta','قلب غنم','قلوب غنم'],
+['ovrigt','Tarmar','tarm','tarmar','casings','مصارين','مصران'],
+['ovrigt','Pommes','pommes frites','pomfrit','fries','french fries','بطاطا','بطاطس','بطاطا مقليه']
+];
+const UNIT_OF={'Hel lamm IR':'st','Hel lamm SE':'st','Hel kalv':'st','Lamm huvud':'st'};
+const CAT_OF={}, ORDER={}; CATALOG.forEach(([c,n],i)=>{CAT_OF[n]=c;ORDER[n]=i;});
+function catOf(name){
+  if(CAT_OF[name]) return CAT_OF[name];
+  const n=String(name).toLowerCase();
+  if(/kyckling|chicken|دجاج|فروج/.test(n)) return 'kyckling';
+  if(/lamm|lamb|غنم|خروف/.test(n)) return 'lamm';
+  if(/kött|kalv|nöt|färs|biff|beef|لحم|بقر|عجل/.test(n)) return 'kott';
+  return 'ovrigt';
+}
+const SIZES=[7.2,7.8,8.4,9.0,9.6,10.02];
+const NUMW={en:1,ett:1,one:1,två:2,tva:2,two:2,tre:3,three:3,fyra:4,four:4,fem:5,five:5,sex:6,six:6,sju:7,seven:7,åtta:8,atta:8,eight:8,nio:9,nine:9,tio:10,ten:10,elva:11,tolv:12,femton:15,tjugo:20,twenty:20,trettio:30,fyrtio:40,femtio:50,halv:.5,halva:.5,halvt:.5,'واحد':1,'واحده':1,'اثنين':2,'اثنان':2,'اتنين':2,'ثلاث':3,'ثلاثه':3,'تلات':3,'تلاته':3,'اربع':4,'اربعه':4,'خمس':5,'خمسه':5,'ست':6,'سته':6,'سبع':7,'سبعه':7,'ثمان':8,'ثمانيه':8,'تمن':8,'تسع':9,'تسعه':9,'عشر':10,'عشره':10,'عشرين':20,'ثلاثين':30,'نص':.5,'نصف':.5,'ربع':.25};
+const UNITW={kg:'kg',kgs:'kg',kilo:'kg',kilon:'kg',kilos:'kg',klio:'kg',kilogram:'kg','كيلو':'kg','كيلوغرام':'kg','كغ':'kg','كجم':'kg','كيلوات':'kg',g:'g',gr:'g',gram:'g','غرام':'g','جرام':'g',kartong:'kartong',kartonger:'kartong',kartongen:'kartong',kartonge:'kartong',karton:'kartong',krt:'kartong',kart:'kartong',kolli:'kartong',ctn:'kartong',ctns:'kartong',carton:'kartong',cartons:'kartong',case:'kartong',cases:'kartong','كرتون':'kartong','كرتونه':'kartong','كراتين':'kartong','كرتونات':'kartong',lada:'låda',lador:'låda',ladan:'låda',lad:'låda',box:'låda',boxar:'låda',boxes:'låda','صندوق':'låda','صناديق':'låda','علبه':'låda','علب':'låda',st:'st',stk:'st',styck:'st',stycken:'st',pcs:'st',pc:'st',pieces:'st','حبه':'st','حبات':'st','قطعه':'st','قطع':'st',paket:'paket',pkt:'paket',frp:'paket',forp:'paket',pack:'paket','باكيت':'paket','كيس':'paket','اكياس':'paket',liter:'liter',l:'liter','لتر':'liter','ليتر':'liter'};
+const DUAL={'كرتونين':[2,'kartong'],'كيلوين':[2,'kg'],'كيسين':[2,'paket'],'حبتين':[2,'st'],'صندوقين':[2,'låda']};
+
+function norm(s){
+  return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')
+    .replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')
+    .replace(/[^a-z0-9؀-ۿ]+/g,' ').trim();
+}
+function lev(a,b){
+  if(a===b) return 0; const m=a.length,n=b.length; if(!m||!n) return m||n;
+  let p=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){ const c=[i]; for(let j=1;j<=n;j++) c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)); p=c; }
+  return p[n];
+}
+function close(a,b){
+  const d=lev(a,b), L=Math.max(a.length,b.length);
+  if(b.length<=3) return d===0?1:0;
+  if(b.length<=5&&d>1) return 0;
+  const s=1-d/L; return s>=.75?s:0;
+}
+let aliases={}, CANDS=null;
+function candidates(){
+  if(!CANDS){ CANDS=[]; for(const [c,n,...a] of CATALOG){ if(/\d/.test(n)) continue; for(const x of [n,...a]) CANDS.push({p:n,u:UNIT_OF[n]||CAT_UNIT[c],k:norm(x).replace(/ /g,'')}); } }
+  const extra=[]; for(const o of orders) for(const i of o.items||[]) if(i.product&&!CAT_OF[i.product]) extra.push({p:i.product,u:i.unit,k:norm(i.product).replace(/ /g,'')});
+  return CANDS.concat(extra);
+}
+function matchProduct(text){
+  const n=norm(text); if(!n) return null;
+  if(aliases[n]) return {p:aliases[n],score:1,u:null};
+  const w=n.split(' ').map(x=>x.length>3&&x[0]==='و'&&/[؀-ۿ]/.test(x)?x.slice(1):x), C=candidates(); let best=null;
+  for(let len=Math.min(4,w.length);len>=1;len--) for(let i=0;i+len<=w.length;i++){
+    const la=aliases[w.slice(i,i+len).join(' ')];
+    if(la){ if(!best||best.score<1||len>best.len) best={p:la,score:1,u:null,len}; continue; }
+    const g=w.slice(i,i+len).join('');
+    for(const c of C){ const s=close(g,c.k); if(s&&(!best||s>best.score+1e-9||(Math.abs(s-best.score)<1e-9&&len>best.len))) best={p:c.p,u:c.u,score:s,len}; }
+  }
+  return best;
+}
+function normUnit(u){ return UNITW[norm(u).replace(/ /g,'')]||null; }
+// numbers that are part of the product name (fat %, chicken carton weight)
+function specs(line){
+  let product=null;
+  const pc=line.match(/(10|18)\s*%/)||line.match(/(?:f[äa]rs|mince|مفروم)\s*(10|18)(?![\d.,]|\s*(?:kg|kilo|krt|kartong|كيلو|كرتون))/i);
+  if(pc&&!/kyckling|دجاج/i.test(line)){
+    const brand=/\bmb\b/i.test(line)?' MB':/scan/i.test(line)?' SCAN':'';
+    product=`Köttfärs ${pc[1]}%${brand}`;
+    line=line.replace(pc[0],' ').replace(/\b(mb|scan)\b/ig,' ').replace(/k[öo]ttf[äa]rs|n[öo]tf[äa]rs|f[äa]rs|mince|لحم مفروم|مفروم/ig,' ');
+  }
+  if(!product&&/kyckling|hel|whole|chicken|فروج|دجاج|جاج/i.test(line)){
+    for(const m of line.matchAll(/(\d{1,2})[.,](\d{1,2})/g)){
+      const d=parseFloat(m[1]+'.'+m[2]), s=SIZES.find(x=>Math.abs(x-d)<.03);
+      if(s!=null){ product='Hel kyckling '+String(s===9?'9,0':s).replace('.',','); line=line.replace(m[0],' ').replace(/hel|hela|kycklingar|kyckling|whole|chicken|فروج|دجاج كامل|دجاج|جاج/ig,' '); break; }
+    }
+  }
+  return {product,line};
+}
+const HDR=[/^\s*\[[^\]]{4,30}\]\s*([^:\n]{1,40}):\s*/,/^\s*\d{1,4}[\/.-]\d{1,2}[\/.-]\d{1,4},?\s+\d{1,2}[:.]\d{2}(?:\s*[ap]m)?\s*-\s*([^:\n]{1,40}):\s*/i];
+function localParse(txt){
+  let customer='';
+  const lines=String(txt).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/٫/g,',').split('\n').map(l=>{
+    for(const h of HDR){ const m=l.match(h); if(m){ customer=customer||m[1].trim(); return l.slice(m[0].length); } }
+    return l;
+  });
+  const items=[], notes=[];
+  for(const seg of lines.join('\n').split(/\n|;|\+|,(?!\d)|\s(?:och|samt|and|plus|و)\s/i)){
+    let line=seg.replace(/^\s*[-•*·>]+\s*/,'').trim(); if(!line) continue;
+    const sp=specs(line); line=sp.line;
+    let qty=null, unit=null, rest=line;
+    const m=line.match(/(\d+(?:[.,]\d+)?)\s*([a-zåäö؀-ۿ]+\.?)?/i);
+    if(m){
+      qty=parseFloat(m[1].replace(',','.')); unit=m[2]?normUnit(m[2]):null;
+      rest=line.slice(0,m.index)+' '+line.slice(m.index+m[1].length+(unit?m[0].length-m[1].length:0));
+    }else{
+      const words=line.split(/\s+/);
+      const dk=words.findIndex(x=>DUAL[norm(x)]), k=words.findIndex(x=>NUMW[norm(x)]!=null);
+      if(dk>=0){ [qty,unit]=DUAL[norm(words[dk])]; words.splice(dk,1); rest=words.join(' '); }
+      else if(k>=0){ qty=NUMW[norm(words[k])]; let skip=1; const u=words[k+1]&&normUnit(words[k+1]); if(u){unit=u;skip=2;} words.splice(k,skip); rest=words.join(' '); }
+    }
+    if(!unit){ const u=rest.split(/\s+/).map(normUnit).find(Boolean); if(u){ unit=u; rest=rest.split(/\s+/).filter(x=>!normUnit(x)).join(' '); } }
+    rest=rest.replace(/^\s*[x×*]\s*|\s*[x×*]\s*$/gi,' ').trim();
+    const hit=sp.product?{p:sp.product,score:1,u:CAT_UNIT[catOf(sp.product)]}:matchProduct(rest);
+    if(qty==null){
+      if(hit&&hit.score>=.85&&rest.split(/\s+/).length<=4) items.push({product:hit.p,qty:'',unit:unit||hit.u||CAT_UNIT[catOf(hit.p)],raw:rest});
+      else if(/leverans|fredag|måndag|tisdag|onsdag|torsdag|lördag|söndag|imorgon|idag/i.test(line)) notes.push(line.trim());
+      continue;
+    }
+    let product=hit?hit.p:rest.replace(/\b(hej|tack|vi|jag|behöver|vill|ha|till|av|please)\b/gi,' ').replace(/[!?.:]/g,'').replace(/\s+/g,' ').trim();
+    if(!product) continue;
+    if(!hit) product=product[0].toUpperCase()+product.slice(1);
+    items.push({product,qty,unit:unit||(hit&&hit.u)||CAT_UNIT[catOf(product)],raw:rest});
+  }
+  return {customer,items,note:notes.join(' ')};
+}
+async function parse(txt){ return localParse(txt); }
+
+function rowHTML(i){
+  return `<div class="erow" data-raw="${esc(i.raw||'')}"><input class="ep" placeholder="Vara" value="${esc(i.product)}" aria-label="Vara"><input class="eq" type="number" inputmode="decimal" step="any" min="0" value="${esc(i.qty)}" aria-label="Antal"><select class="eu" aria-label="Enhet">${UNITS.map(u=>`<option${u===i.unit?' selected':''}>${u}</option>`).join('')}</select><button type="button" class="del" aria-label="Ta bort rad">×</button></div>`;
+}
+function openEditor(o){
+  $('cust').value=o.customer||''; $('onote').value=o.note||'';
+  const items=o.items&&o.items.length?o.items:[{product:'',qty:'',unit:'kg'}];
+  $('erows').innerHTML=items.map(rowHTML).join('');
+  $('editor').hidden=false; $('editor').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function closeEditor(){ $('editor').hidden=true; editingId=null; $('saveBtn').textContent='Spara beställning'; }
+$('erows').addEventListener('click',e=>{ if(e.target.classList.contains('del')) e.target.closest('.erow').remove(); });
+$('addRow').onclick=()=>{ $('erows').insertAdjacentHTML('beforeend',rowHTML({product:'',qty:'',unit:'kg'})); $('erows').lastElementChild.querySelector('.ep').focus(); };
+$('cancelBtn').onclick=closeEditor;
+$('manualBtn').onclick=()=>{ editingId=null; openEditor({}); };
+$('exBtn').onclick=()=>{ $('paste').value=EXAMPLE; $('paste').focus(); };
+
+function say(t,err){ const m=$('readMsg'); m.hidden=!t; m.textContent=t||''; m.classList.toggle('err',!!err); }
+$('readBtn').onclick=async()=>{
+  const txt=$('paste').value.trim();
+  if(!txt){ say('Klistra in ett meddelande först.',true); return; }
+  const b=$('readBtn'); b.disabled=true; b.textContent='Läser…'; say('');
+  const r=await parse(txt);
+  b.disabled=false; b.textContent='Läs av meddelandet';
+  editingId=null; openEditor(r);
+  const miss=r.items.filter(i=>i.qty==='').length;
+  say(r.items.length?`Hittade ${r.items.length} varor.`+(miss?` ${miss} saknar antal, fyll i dem.`:'')+' Kolla och rätta innan du sparar.':'Hittade inga varor. Skriv in dem själv nedan.',!r.items.length||miss>0);
+};
+
+$('editor').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const rowsEl=[...document.querySelectorAll('#erows .erow')];
+  const items=rowsEl.map(r=>({product:r.querySelector('.ep').value.trim(),qty:parseFloat(String(r.querySelector('.eq').value).replace(',','.'))||0,unit:r.querySelector('.eu').value})).filter(i=>i.product&&i.qty>0);
+  learn(rowsEl);
+  if(!items.length){ say('Lägg till minst en vara med antal.',true); return; }
+  const prev=editingId&&orders.find(o=>o.id===editingId);
+  const o={customer:$('cust').value.trim()||'Okänd kund',note:$('onote').value.trim(),items,raw:prev?prev.raw||'':$('paste').value.trim().slice(0,4000),createdAt:prev?prev.createdAt:Date.now()};
+  $('saveBtn').disabled=true;
+  try{
+    if(db){ if(editingId) await db.doc('orders/'+editingId).set(o); else await db.collection('orders').add(o); }
+    else { if(editingId) orders=orders.map(x=>x.id===editingId?{...o,id:editingId}:x); else orders.push({...o,id:'l'+Date.now()}); saveLocal(); render(); }
+    $('paste').value=''; closeEditor(); say('Sparat ✓');
+  }catch(err){ say(err&&err.code==='quota_exceeded'?'Lagringen är full. Gör en ny omgång för att rensa gamla beställningar.':'Kunde inte spara. Försök igen.',true); }
+  $('saveBtn').disabled=false;
+});
+
+function totals(){
+  const map=new Map();
+  for(const o of orders) for(const i of o.items||[]){
+    let q=Number(i.qty)||0, u=i.unit; if(u==='g'){q/=1000;u='kg';}
+    const k=i.product.toLowerCase().trim()+'|'+u;
+    if(!map.has(k)) map.set(k,{product:i.product,unit:u,qty:0,by:[]});
+    const t=map.get(k); t.qty+=q; t.by.push({c:o.customer,q});
+  }
+  const ci=p=>CATS.findIndex(c=>c[0]===catOf(p));
+  return [...map.values()].sort((a,b)=>ci(a.product)-ci(b.product)||(ORDER[a.product]??999)-(ORDER[b.product]??999)||a.product.localeCompare(b.product,'sv'));
+}
+function listText(){
+  const d=new Date().toLocaleDateString('sv-SE',{day:'numeric',month:'short'});
+  let last='', out=`Beställning ${d}:`;
+  for(const t of totals()){ const c=catOf(t.product); if(c!==last){ out+=`\n\n${CATS.find(x=>x[0]===c)[1]}:`; last=c; } out+=`\n- ${t.product}: ${fmt(t.qty)} ${t.unit}`; }
+  return out;
+}
+function render(){
+  orders.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  const T=totals();
+  $('slipmeta').textContent=`${orders.length} ${orders.length===1?'kund':'kunder'} · ${T.length} varor`;
+  let lastCat='';
+  $('totals').innerHTML=T.length?T.map(t=>{const k=t.product+'|'+t.unit, c=catOf(t.product), hd=c!==lastCat?`<div class="cathd">${esc(CATS.find(x=>x[0]===c)[1])}</div>`:''; lastCat=c; return hd+`<div class="trow" data-k="${esc(k)}" tabindex="0" role="button" aria-expanded="${open.has(k)}"><span class="qty">${fmt(t.qty)}<small>${esc(t.unit)}</small></span><span class="pname">${esc(t.product)}</span><span class="who">${t.by.length} ${t.by.length===1?'kund':'kunder'}</span>${open.has(k)?`<div class="detail">${t.by.map(b=>`${esc(b.c)}: ${fmt(b.q)} ${esc(t.unit)}`).join('<br>')}</div>`:''}</div>`}).join(''):'<div class="empty">Inga beställningar än.<br>Klistra in ett meddelande för att börja.</div>';
+  $('waBtn').href='https://wa.me/?text='+encodeURIComponent(T.length?listText():'');
+  $('olistH').textContent=orders.length?`Beställningar (${orders.length})`:'Beställningar';
+  $('olist').innerHTML=orders.length?orders.map(o=>`<div class="order"><div class="ohd"><b>${esc(o.customer)}</b><time>${esc(new Date(o.createdAt||0).toLocaleString('sv-SE',{weekday:'short',hour:'2-digit',minute:'2-digit'}))}</time></div><div class="chips">${(o.items||[]).map(i=>`<span class="chip"><b>${esc(fmt(i.qty))} ${esc(i.unit)}</b> ${esc(i.product)}</span>`).join('')}</div>${o.note?`<p class="note">${esc(o.note)}</p>`:''}<div class="acts" style="margin-top:6px"><button class="link" data-edit="${esc(o.id)}">Ändra</button><button class="link" data-del="${esc(o.id)}">Ta bort</button></div></div>`).join(''):'<p class="msg">Här visas varje kunds beställning när du sparat den.</p>';
+}
+function toggle(el){ const k=el.dataset.k; open.has(k)?open.delete(k):open.add(k); render(); }
+$('totals').addEventListener('click',e=>{ const r=e.target.closest('.trow'); if(r) toggle(r); });
+$('totals').addEventListener('keydown',e=>{ const r=e.target.closest('.trow'); if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggle(r);} });
+$('olist').addEventListener('click',async e=>{
+  const ed=e.target.dataset.edit, dl=e.target.dataset.del;
+  if(ed){ const o=orders.find(x=>x.id===ed); editingId=ed; openEditor(o); $('saveBtn').textContent='Spara ändringar'; }
+  if(dl){
+    if(e.target.dataset.sure!=='1'){ e.target.dataset.sure='1'; e.target.textContent='Säker? Tryck igen'; return; }
+    if(db) await db.doc('orders/'+dl).delete().catch(()=>{}); else { orders=orders.filter(x=>x.id!==dl); saveLocal(); render(); }
+  }
+});
+$('copyBtn').onclick=async()=>{
+  const b=$('copyBtn');
+  try{ await navigator.clipboard.writeText(listText()); b.textContent='Kopierat ✓'; }catch{ b.textContent='Gick inte att kopiera'; }
+  setTimeout(()=>b.textContent='Kopiera listan',1800);
+};
+$('clearBtn').onclick=()=>{
+  const box=$('clearBox'); if(!orders.length) return;
+  box.hidden=false; box.innerHTML=`<div class="confirm"><span>Ta bort alla ${orders.length} beställningar och börja om?</span><button class="pri" id="yesClear" type="button">Ja, rensa</button><button id="noClear" type="button">Avbryt</button></div>`;
+  $('noClear').onclick=()=>box.hidden=true;
+  $('yesClear').onclick=async()=>{
+    $('yesClear').disabled=true;
+    if(db){ for(const o of [...orders]) await db.doc('orders/'+o.id).delete().catch(()=>{}); }
+    else { orders=[]; saveLocal(); render(); }
+    box.hidden=true;
+  };
+};
+
+async function learn(rowsEl){
+  const next={...aliases}; let changed=false;
+  for(const r of rowsEl){
+    const k=norm(r.dataset.raw), p=r.querySelector('.ep').value.trim();
+    if(!k||!p||k.length<2||k===norm(p)) continue;
+    const auto=matchProduct(r.dataset.raw);
+    if((auto&&auto.p===p)||next[k]===p) continue;
+    next[k]=p; changed=true;
+  }
+  if(!changed) return;
+  const keys=Object.keys(next); if(keys.length>600) for(const k of keys.slice(0,keys.length-600)) delete next[k];
+  aliases=next;
+  if(db) await db.doc('settings/aliases').set({map:next}).catch(()=>{});
+  else try{ localStorage.setItem('kb_aliases',JSON.stringify(next)); }catch{}
+}
+function saveLocal(){ try{ localStorage.setItem('kb_orders',JSON.stringify(orders)); }catch{} }
+function useLocal(){
+  try{ orders=JSON.parse(localStorage.getItem('kb_orders')||'[]'); aliases=JSON.parse(localStorage.getItem('kb_aliases')||'{}'); }catch{ orders=[]; }
+  $('store').textContent='Sparas på den här telefonen'; $('store').className='store ok'; render();
+}
+
+$('bkSave').onclick=()=>{
+  const blob=new Blob([JSON.stringify({app:'bestallningar',v:1,orders,aliases},null,1)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='bestallningar-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+};
+$('bkFile').onchange=async e=>{
+  const f=e.target.files[0]; if(!f) return; const m=$('bkMsg'); m.hidden=false;
+  try{ const d=JSON.parse(await f.text()); if(!Array.isArray(d.orders)) throw 0;
+    const ids=new Set(orders.map(o=>o.id)); let n=0;
+    for(const o of d.orders) if(o&&o.id&&Array.isArray(o.items)){ const i=orders.findIndex(x=>x.id===o.id); if(i<0) orders.push(o); else orders[i]=o; n++; }
+    if(d.aliases&&typeof d.aliases==='object') aliases={...d.aliases,...aliases};
+    saveLocal(); try{ localStorage.setItem('kb_aliases',JSON.stringify(aliases)); }catch{} render();
+    m.textContent=`Läste in ${n} ${n===1?"beställning":"beställningar"}.`; m.classList.remove('err');
+  }catch{ m.textContent='Filen kunde inte läsas.'; m.classList.add('err'); }
+  e.target.value='';
+};
+useLocal();
+}
+</script>
+
+</body>
+</html>
